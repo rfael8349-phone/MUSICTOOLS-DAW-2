@@ -65,6 +65,11 @@ function buildUI(){
   const inputVol=make('label','vs-range-label');inputVol.append(make('span','','NIVEL DE GUITARRA / MICRÓFONO'));const inputRange=make('input');inputRange.type='range';inputRange.min='0';inputRange.max='2';inputRange.step='.01';inputRange.value='1';inputRange.id='vs-input-volume';const inputOut=make('output','','100%');inputOut.id='vs-input-out';inputVol.append(inputRange,inputOut);
   const note=make('p','vs-note','En iPhone, la entrada MOOER solo aparecerá si iOS la expone como dispositivo de audio USB. La web no puede forzar el reconocimiento del adaptador.');
   controls.append(inputLabel,inputActions,inputVol,note);
+  const devicePanel=make('section','vs-device-manager');devicePanel.id='vs-device-manager';
+  devicePanel.append(make('div','vs-device-head','DEVICE MANAGER · UNIVERSAL'));
+  const deviceSummary=make('div','vs-device-summary');deviceSummary.id='vs-device-summary';devicePanel.append(deviceSummary);
+  const deviceRefresh=make('button','vs-btn','↻ ESCANEAR DISPOSITIVOS');deviceRefresh.type='button';deviceRefresh.addEventListener('click',refreshInputs);devicePanel.append(deviceRefresh);
+  controls.append(devicePanel);
   const recordCard=make('section','vs-card vs-record-card');recordCard.append(make('h3','','03 · GRABACIÓN FINAL'));
   const formatRow=make('div','vs-format-row');const formatLabel=make('label','vs-field');formatLabel.append(make('span','','FORMATO DE VÍDEO'));const format=make('select','vs-select');format.id='vs-format';[['auto','Automático (recomendado)'],['mp4','MP4 si el navegador lo admite'],['webm','WebM']].forEach(([v,t])=>{const o=make('option','',t);o.value=v;format.append(o);});formatLabel.append(format);const qualityLabel=make('label','vs-field');qualityLabel.append(make('span','','CALIDAD / TAMAÑO DE ARCHIVO'));const quality=make('select','vs-select');quality.id='vs-quality';[['high','Alta · 8 Mbps'],['standard','Equilibrada · 6 Mbps'],['compact','Compacta · 3 Mbps']].forEach(([v,t])=>{const o=make('option','',t);o.value=v;quality.append(o);});qualityLabel.append(quality);formatRow.append(formatLabel,qualityLabel);
   const recordActions=make('div','vs-record-actions');const rec=make('button','vs-record','●  GRABAR VÍDEO');rec.id='vs-record';const stop=make('button','vs-btn vs-stop','■  DETENER');stop.id='vs-stop';stop.disabled=true;recordActions.append(rec,stop);
@@ -165,7 +170,26 @@ async function refreshInputs(){
     const d=make('option','','Micrófono / entrada predeterminada');d.value='';select.append(d);
     inputs.forEach((dev,i)=>{const o=make('option','',dev.label||'Entrada de audio '+(i+1));o.value=dev.deviceId;select.append(o);});
     $('vs-status').textContent=inputs.length?'●  '+inputs.length+' ENTRADA(S) DISPONIBLE(S) · CÁMARA '+(cameraStream?'ACTIVA':'PENDIENTE'):'●  ACTIVA LA CÁMARA Y CONECTA UNA ENTRADA';
+    renderDeviceManager(devices);
   }catch(e){console.warn('enumerateDevices',e);}
+}
+
+function renderDeviceManager(devices){
+  const panel=$('vs-device-summary');if(!panel)return;panel.replaceChildren();
+  const inputs=devices.filter(d=>d.kind==='audioinput'),outputs=devices.filter(d=>d.kind==='audiooutput');
+  const named=inputs.map(d=>d.label).filter(Boolean);
+  const label=named[0]||'Dispositivo de audio · nombre no expuesto por el navegador';
+  const low=label.toLowerCase();
+  const type=/pedal|guitar|amp|multi.?fx|processor/.test(low)?'PROCESADOR / PEDALERA':/mixer|console|mesa/.test(low)?'MESA DE MEZCLAS':/interface|usb|audio.?codec|scarlett|behringer|focusrite/.test(low)?'INTERFAZ DE AUDIO':/microphone|micrófono|mic/.test(low)?'MICRÓFONO':'DISPOSITIVO DE AUDIO';
+  const chassis=make('div','vs-device-chassis');
+  const top=make('div','vs-device-top');top.append(make('strong','',type),make('span','',inputs.length?'ENTRADA DISPONIBLE':'SIN ENTRADAS'));chassis.append(top);
+  const name=make('div','vs-device-name',label);chassis.append(name);
+  const ports=make('div','vs-device-ports');
+  const inputPort=make('div','vs-device-port');inputPort.append(make('b','','INPUT'),make('span','',inputs.length+' canal(es) de entrada'));
+  const outputPort=make('div','vs-device-port');outputPort.append(make('b','','OUTPUT'),make('span','',outputs.length+' salida(s) expuesta(s)'));
+  ports.append(inputPort,outputPort);chassis.append(ports);
+  const note=make('small','vs-device-foot','Perfil visual genérico. La marca/modelo solo se mostrará si el sistema operativo entrega un nombre identificable. La detección no implica control MIDI del hardware.');
+  panel.append(chassis,note);
 }
 async function connectInput(){
   try{
