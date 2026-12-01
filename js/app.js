@@ -14,6 +14,41 @@ import { mountVideoStudio } from './video-studio.js';
 
 const byId = (id) => document.getElementById(id);
 
+
+function setupAdaptiveWorkspace(){
+  const root=document.documentElement;
+  const updateOrientation=()=>{
+    const landscape=window.matchMedia('(orientation: landscape)').matches;
+    root.dataset.orientation=landscape?'landscape':'portrait';
+    root.dataset.inputMode=window.matchMedia('(hover: hover) and (pointer: fine)').matches?'mouse':'touch';
+  };
+  updateOrientation();
+  window.addEventListener('resize',updateOrientation,{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(updateOrientation,80),{passive:true});
+  window.visualViewport?.addEventListener('resize',updateOrientation,{passive:true});
+  const button=byId('btn-one-hand');
+  if(!button)return;
+  const modes=['off','left','right'];
+  let mode=localStorage.getItem('musictool.oneHandMode')||'off';
+  if(!modes.includes(mode))mode='off';
+  const labels={off:'Modo de una mano: desactivado',left:'Modo de una mano: controles a la izquierda',right:'Modo de una mano: controles a la derecha'};
+  const glyphs={off:'☝',left:'◧',right:'◨'};
+  const apply=()=>{
+    document.body.dataset.oneHand=mode;
+    button.textContent=glyphs[mode];
+    button.title=labels[mode]+' · toca para cambiar';
+    button.setAttribute('aria-label',labels[mode]+' · cambiar modo');
+    button.setAttribute('aria-pressed',String(mode!=='off'));
+    button.dataset.mode=mode;
+  };
+  button.addEventListener('click',()=>{
+    mode=modes[(modes.indexOf(mode)+1)%modes.length];
+    localStorage.setItem('musictool.oneHandMode',mode);
+    apply();
+  });
+  apply();
+}
+
 function wireTransport() {
   byId('btn-play').addEventListener('click', () => {
     if (state.isRecording) transport.stopRecord().catch((err) => showBootError(err));
@@ -85,6 +120,7 @@ function showBootError(err) {
 
 async function boot() {
   // Critical controls are wired synchronously, before any storage/network wait.
+  setupAdaptiveWorkspace();
   wireTransport();
   wireNavigation();
 
