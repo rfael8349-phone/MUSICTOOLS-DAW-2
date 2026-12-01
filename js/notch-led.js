@@ -50,7 +50,7 @@ export function mountNotchLed(){
     }else if(!strip.classList.contains('is-beat')){
       strip.dataset.mode='idle';
       strip.dataset.alert='safe';
-      fill.style.strokeDashoffset='1000';
+      fill.style.strokeDashoffset='860';
       strip.setAttribute('aria-label','Metrónomo visual y medidor de nivel listos');
     }
     frame=requestAnimationFrame(draw);
