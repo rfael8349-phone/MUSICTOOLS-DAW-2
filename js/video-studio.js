@@ -19,7 +19,7 @@ function buildUI(){
   const status=make('div','vs-status','●  PREPARADO · ACTIVA LA CÁMARA');status.id='vs-status';
   const layout=make('div','vs-layout');
   const previewCard=make('section','vs-card vs-preview-card');
-  const previewWrap=make('div','vs-preview-wrap');
+  const previewWrap=make('div','vs-preview-wrap');previewWrap.id='vs-preview-wrap';
   const preview=make('video','vs-preview');preview.id='vs-preview';preview.autoplay=true;preview.muted=true;preview.playsInline=true;
   const recBadge=make('span','vs-rec-badge','● REC');recBadge.id='vs-rec-badge';recBadge.hidden=true;
   const empty=make('div','vs-preview-empty');empty.id='vs-preview-empty';empty.append(make('span','','◉'),make('strong','','VISTA DE CÁMARA'),make('small','','Activa la cámara para encuadrarte'));
@@ -29,6 +29,28 @@ function buildUI(){
   const flipBtn=make('button','vs-btn','⇄ CAMBIAR CÁMARA');flipBtn.id='vs-flip';flipBtn.disabled=true;
   camActions.append(cameraBtn,flipBtn);
   previewCard.append(previewWrap,camActions);
+  // Camera controls: only expose hardware features reported by this browser/device.
+  const cameraSettings=make('section','vs-camera-settings');
+  cameraSettings.append(make('h3','','AJUSTES DE CÁMARA'));
+  const cameraField=(label,id,options)=>{const wrap=make('label','vs-field');wrap.append(make('span','',label));const sel=make('select','vs-select');sel.id=id;options.forEach(([v,t])=>{const o=make('option','',t);o.value=v;sel.append(o);});wrap.append(sel);cameraSettings.append(wrap);return sel;};
+  const lensSelect=cameraField('CÁMARA / LENTE','vs-lens',[['','Automática / cámara predeterminada']]);
+  const ratioSelect=cameraField('ENCUADRE','vs-ratio',[['16:9','Horizontal · 16:9'],['9:16','Vertical · 9:16'],['4:3','Clásico · 4:3'],['1:1','Cuadrado · 1:1']]);
+  const resolutionSelect=cameraField('RESOLUCIÓN','vs-resolution',[['1280x720','HD · 720p'],['1920x1080','Full HD · 1080p'],['3840x2160','4K · si el dispositivo lo permite']]);
+  const fpsSelect=cameraField('FOTOGRAMAS','vs-fps',[['24','24 fps · cinematográfico'],['30','30 fps · estándar'],['60','60 fps · movimiento fluido']]);
+  const zoomWrap=make('label','vs-range-label');zoomWrap.append(make('span','','ZOOM / DISTANCIA'));const zoom=make('input');zoom.type='range';zoom.id='vs-zoom';zoom.min='1';zoom.max='1';zoom.step='.1';zoom.value='1';zoom.disabled=true;const zoomOut=make('output','','1.0×');zoomOut.id='vs-zoom-out';zoomWrap.append(zoom,zoomOut);cameraSettings.append(zoomWrap);
+  const focusSelect=cameraField('ENFOQUE','vs-focus',[['auto','Automático']]);
+  const exposureSelect=cameraField('EXPOSICIÓN','vs-exposure',[['auto','Automática']]);
+  const whiteSelect=cameraField('BALANCE DE BLANCOS','vs-white',[['auto','Automático']]);
+  const cameraToggles=make('div','vs-camera-toggles');
+  const torchLabel=make('label','vs-check');const torch=make('input');torch.type='checkbox';torch.id='vs-torch';torch.disabled=true;torchLabel.append(torch,make('span','','Luz / flash continuo'));
+  const mirrorLabel=make('label','vs-check');const mirror=make('input');mirror.type='checkbox';mirror.id='vs-mirror';mirror.checked=true;mirrorLabel.append(mirror,make('span','','Espejo frontal'));
+  const gridLabel=make('label','vs-check');const grid=make('input');grid.type='checkbox';grid.id='vs-grid';grid.checked=true;gridLabel.append(grid,make('span','','Guías de encuadre'));
+  cameraToggles.append(torchLabel,mirrorLabel,gridLabel);cameraSettings.append(cameraToggles);
+  const capabilitiesNote=make('p','vs-note','Las opciones dependen del hardware y de lo que iOS/Android permita al navegador. Si una función no aparece, no está disponible para esta cámara en el navegador.');
+  cameraSettings.append(capabilitiesNote);
+  previewCard.append(cameraSettings);
+  const gridOverlay=make('div','vs-grid-overlay');gridOverlay.id='vs-grid-overlay';previewWrap.append(gridOverlay);
+
   const controls=make('section','vs-card vs-controls');
   controls.append(make('h3','','01 · PISTA DE ACOMPAÑAMIENTO'));
   const fileLabel=make('label','vs-file-label','＋ AÑADIR MP3 / WAV / M4A');fileLabel.htmlFor='vs-files';
@@ -51,7 +73,18 @@ function buildUI(){
   layout.append(previewCard,controls);root.append(head,status,layout,recordCard);host.append(root);
   files.addEventListener('change',()=>addFiles(files.files));
   cameraBtn.addEventListener('click',()=>cameraStream?stopCamera():startCamera());
-  flipBtn.addEventListener('click',()=>{facing=facing==='environment'?'user':'environment';startCamera();});
+  flipBtn.addEventListener('click',()=>{facing=facing==='environment'?'user':'environment';lensSelect.value='';startCamera();});
+  lensSelect.addEventListener('change',()=>startCamera());
+  ratioSelect.addEventListener('change',()=>{previewWrap.style.aspectRatio=ratioSelect.value.replace(':',' / ');});
+  resolutionSelect.addEventListener('change',()=>{if(cameraStream)startCamera();});
+  fpsSelect.addEventListener('change',()=>{if(cameraStream)startCamera();});
+  zoom.addEventListener('input',()=>applyCameraSetting('zoom',Number(zoom.value),zoomOut));
+  focusSelect.addEventListener('change',()=>applyCameraMode('focusMode',focusSelect.value));
+  exposureSelect.addEventListener('change',()=>applyCameraMode('exposureMode',exposureSelect.value));
+  whiteSelect.addEventListener('change',()=>applyCameraMode('whiteBalanceMode',whiteSelect.value));
+  torch.addEventListener('change',()=>applyCameraMode('torch',torch.checked));
+  mirror.addEventListener('change',()=>preview.style.transform=mirror.checked&&facing==='user'?'scaleX(-1)':'');
+  grid.addEventListener('change',()=>gridOverlay.hidden=!grid.checked);
   refreshBtn.addEventListener('click',refreshInputs);
   connectBtn.addEventListener('click',connectInput);
   trackRange.addEventListener('input',()=>{trackOut.textContent=Math.round(Number(trackRange.value)*100)+'%';if(trackGain)trackGain.gain.value=Number(trackRange.value);});
@@ -59,6 +92,7 @@ function buildUI(){
   rec.addEventListener('click',startVideoRecording);stop.addEventListener('click',stopVideoRecording);
   player.addEventListener('timeupdate',()=>{const row=playlist.querySelector('.vs-track.active');if(row){const time=row.querySelector('small');if(time)time.textContent=fmt(player.currentTime)+' / '+fmt(player.duration);}});
   refreshInputs();
+  refreshCameraChoices();
   renderPlaylist();
 }
 
@@ -70,11 +104,57 @@ async function ensureAudio(){
 async function startCamera(){
   try{
     stopStream(cameraStream);cameraStream=null;
-    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},audio:false});
+    const [w,h]=($('vs-resolution')?.value||'1920x1080').split('x').map(Number);
+    const ratio=($('vs-ratio')?.value||'16:9').split(':').map(Number);
+    const lensId=$('vs-lens')?.value||'';
+    const video={facingMode:{ideal:facing},width:{ideal:w},height:{ideal:h},frameRate:{ideal:Number($('vs-fps')?.value||30)}};
+    video.aspectRatio={ideal:ratio[0]/ratio[1]};
+    if(lensId)video.deviceId={exact:lensId};
+    cameraStream=await navigator.mediaDevices.getUserMedia({video,audio:false});
     $('vs-preview').srcObject=cameraStream;await $('vs-preview').play().catch(()=>{});
     $('vs-preview-empty').hidden=true;$('vs-camera').textContent='▣ APAGAR CÁMARA';$('vs-flip').disabled=false;
+    $('vs-preview-wrap')?.style.setProperty('aspect-ratio',ratio[0]+' / '+ratio[1]);
     $('vs-status').textContent='●  CÁMARA ACTIVA · '+(facing==='user'?'FRONTAL':'TRASERA');
+    refreshCameraCapabilities();
+    refreshCameraChoices();
   }catch(e){$('vs-status').textContent='NO SE PUDO ACTIVAR LA CÁMARA';toast(e.message||'Permite el acceso a la cámara');}
+}
+
+async function refreshCameraChoices(){
+  try{
+    const devices=await navigator.mediaDevices.enumerateDevices();
+    const select=$('vs-lens');if(!select)return;const current=select.value;
+    select.replaceChildren();const auto=make('option','','Automática / cámara predeterminada');auto.value='';select.append(auto);
+    devices.filter(d=>d.kind==='videoinput').forEach((d,i)=>{const o=make('option','',d.label||'Cámara '+(i+1));o.value=d.deviceId;select.append(o);});
+    if(current&&Array.from(select.options).some(o=>o.value===current))select.value=current;
+  }catch(e){console.warn('No se pudieron enumerar cámaras',e);}
+}
+function refreshCameraCapabilities(){
+  const track=cameraStream?.getVideoTracks?.()[0];if(!track)return;
+  let caps={};try{caps=track.getCapabilities?.()||{};}catch{}
+  const zoom=$('vs-zoom'),out=$('vs-zoom-out');
+  if(caps.zoom){zoom.min=String(caps.zoom.min??1);zoom.max=String(caps.zoom.max??1);zoom.step=String(caps.zoom.step||.1);zoom.value=String(Math.max(Number(zoom.min),Math.min(Number(zoom.max),1)));zoom.disabled=Number(zoom.max)<=Number(zoom.min);out.textContent=Number(zoom.value).toFixed(1)+'×';}
+  else{zoom.min='1';zoom.max='1';zoom.value='1';zoom.disabled=true;out.textContent='No disponible';}
+  populateMode('vs-focus',caps.focusMode,['none','manual','single-shot','continuous'],'focusMode');
+  populateMode('vs-exposure',caps.exposureMode,['none','manual','single-shot','continuous'],'exposureMode');
+  populateMode('vs-white',caps.whiteBalanceMode,['none','manual','single-shot','continuous'],'whiteBalanceMode');
+  const torch=$('vs-torch');torch.disabled=!caps.torch;torch.checked=false;
+}
+function populateMode(id,capsValues,fallback,kind){
+  const sel=$(id);if(!sel)return;const values=Array.isArray(capsValues)?capsValues:fallback;
+  sel.replaceChildren();const auto=make('option','','Automático');auto.value='auto';sel.append(auto);
+  values.filter(v=>v!=='none'&&v!=='auto').forEach(v=>{const o=make('option','',({continuous:'Continuo',manual:'Manual','single-shot':'Un solo enfoque'}[v]||v));o.value=v;sel.append(o);});
+  sel.disabled=!Array.isArray(capsValues)||!capsValues.length;
+}
+async function applyCameraSetting(name,value,out){
+  const track=cameraStream?.getVideoTracks?.()[0];if(!track)return;
+  try{await track.applyConstraints({advanced:[{[name]:value}]});if(out)out.textContent=value.toFixed(1)+'×';}
+  catch(e){toast('Este control no está disponible en esta cámara');}
+}
+async function applyCameraMode(name,value){
+  const track=cameraStream?.getVideoTracks?.()[0];if(!track)return;
+  try{await track.applyConstraints({advanced:[{[name]:value}]});}
+  catch(e){toast('La cámara no admite ese ajuste');}
 }
 function stopCamera(){if(isRecording){toast('Detén la grabación antes de apagar la cámara');return;}stopStream(cameraStream);cameraStream=null;$('vs-preview').srcObject=null;$('vs-preview-empty').hidden=false;$('vs-camera').textContent='◉ ACTIVAR CÁMARA';$('vs-flip').disabled=true;$('vs-status').textContent='●  CÁMARA APAGADA';}
 async function refreshInputs(){
