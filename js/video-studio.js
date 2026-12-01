@@ -12,7 +12,6 @@ const fmt = (n) => { if(!Number.isFinite(n))return '00:00'; const m=Math.floor(n
 
 function buildUI(){
   if(!host)return;
-  host.replaceChildren();
   const root=make('section','video-studio');
   const head=make('header','video-studio-head');
   head.append(make('span','video-studio-kicker','MUSICTOOL · VIDEO STUDIO'),make('h2','','GRABACIÓN MUSICAL'),make('p','','Cámara + pista instrumental + entrada de guitarra o micrófono en una sola toma.'));
@@ -30,8 +29,8 @@ function buildUI(){
   camActions.append(cameraBtn,flipBtn);
   previewCard.append(previewWrap,camActions);
   // Camera controls: only expose hardware features reported by this browser/device.
-  const cameraSettings=make('section','vs-camera-settings');
-  cameraSettings.append(make('h3','','AJUSTES DE CÁMARA'));
+  const cameraSettings=make('details','vs-camera-settings');cameraSettings.open=false;
+  cameraSettings.append(make('summary','','⚙ AJUSTES DE CÁMARA'));
   const cameraField=(label,id,options)=>{const wrap=make('label','vs-field');wrap.append(make('span','',label));const sel=make('select','vs-select');sel.id=id;options.forEach(([v,t])=>{const o=make('option','',t);o.value=v;sel.append(o);});wrap.append(sel);cameraSettings.append(wrap);return sel;};
   const lensSelect=cameraField('CÁMARA / LENTE','vs-lens',[['','Automática / cámara predeterminada']]);
   const ratioSelect=cameraField('ENCUADRE','vs-ratio',[['16:9','Horizontal · 16:9'],['9:16','Vertical · 9:16'],['4:3','Clásico · 4:3'],['1:1','Cuadrado · 1:1']]);
@@ -65,8 +64,8 @@ function buildUI(){
   const inputVol=make('label','vs-range-label');inputVol.append(make('span','','NIVEL DE GUITARRA / MICRÓFONO'));const inputRange=make('input');inputRange.type='range';inputRange.min='0';inputRange.max='2';inputRange.step='.01';inputRange.value='1';inputRange.id='vs-input-volume';const inputOut=make('output','','100%');inputOut.id='vs-input-out';inputVol.append(inputRange,inputOut);
   const note=make('p','vs-note','En iPhone, la entrada MOOER solo aparecerá si iOS la expone como dispositivo de audio USB. La web no puede forzar el reconocimiento del adaptador.');
   controls.append(inputLabel,inputActions,inputVol,note);
-  const devicePanel=make('section','vs-device-manager');devicePanel.id='vs-device-manager';
-  devicePanel.append(make('div','vs-device-head','DEVICE MANAGER · UNIVERSAL'));
+  const devicePanel=make('details','vs-device-manager');devicePanel.id='vs-device-manager';devicePanel.open=false;
+  devicePanel.append(make('summary','vs-device-head','DEVICE MANAGER · UNIVERSAL'));
   const deviceSummary=make('div','vs-device-summary');deviceSummary.id='vs-device-summary';devicePanel.append(deviceSummary);
   const deviceRefresh=make('button','vs-btn','↻ ESCANEAR DISPOSITIVOS');deviceRefresh.type='button';deviceRefresh.addEventListener('click',refreshInputs);devicePanel.append(deviceRefresh);
   controls.append(devicePanel);

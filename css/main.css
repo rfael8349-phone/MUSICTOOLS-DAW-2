@@ -1340,3 +1340,102 @@ body::before{display:none}
 .nav-btn .nav-label{font-size:clamp(6px,1.7vw,9px);letter-spacing:0}
 @media(max-width:520px){.recording-studio-host{padding:9px}.recording-actions{display:grid;grid-template-columns:1fr 1fr}.record-main-button{grid-column:1/-1}#bottomnav .nav-icon{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.recording-status.recording .recording-status-dot,.record-main-button.is-recording{animation:none}}
+
+
+/* V8.0 — compact touch editing, safe-area and iPhone 14 viewport fit */
+#app{height:100vh;height:100dvh;min-height:0}
+#topbar{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+#views{min-height:0;min-width:0}
+.edit-iconbar{display:flex;align-items:center;gap:3px;flex:0 0 auto;padding:0 3px;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.edit-iconbar i{width:1px;height:22px;background:var(--border);margin:0 3px}
+.edit-iconbar .compact-toggle{width:32px;min-width:32px;height:34px;min-height:34px;padding:0;font-size:16px;display:grid;place-items:center}
+.edit-iconbar .compact-toggle:disabled{opacity:.3;filter:grayscale(1)}
+.edit-iconbar .compact-toggle.danger{color:#ff7584}
+.clip-menu{padding:14px;max-width:380px}
+.clip-menu-actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.clip-menu-actions button{min-width:0;min-height:48px;font-size:21px;padding:5px}
+.clip-menu-actions button:after{content:attr(aria-label);display:block;font-size:8px;line-height:1.1;color:var(--text-dim);white-space:normal}
+.clip-fade-in:before,.clip-fade-out:after{content:"";position:absolute;top:0;bottom:0;width:22%;pointer-events:none;z-index:2}
+.clip-fade-in:before{left:0;background:linear-gradient(90deg,var(--bg-2),transparent);opacity:.72}
+.clip-fade-out:after{right:0;background:linear-gradient(270deg,var(--bg-2),transparent);opacity:.72}
+.recording-edit-tools{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.recording-icon-btn{width:42px;height:40px;border:1px solid var(--border);border-radius:11px;background:var(--bg-3);color:var(--text);font-size:20px;display:grid;place-items:center;touch-action:manipulation}
+.recording-icon-btn:active{border-color:var(--cyan);background:var(--panel-2)}
+#view-studio{overflow-y:auto;overflow-x:hidden;padding-bottom:max(12px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.recording-studio-host{height:auto;min-height:100%;overflow:visible;box-sizing:border-box;padding:10px}
+.recording-studio{width:100%;max-width:900px;gap:10px}
+.recording-hero{padding:14px 16px}
+.recording-hero h2{font-size:clamp(18px,4.8vw,26px);margin:5px 0}
+.recording-hero p{font-size:12px}
+.recording-card,.recording-hint{padding:12px}
+.recording-card h3{margin-bottom:9px}
+.recording-field{margin:8px 0;gap:5px}
+.recording-field .studio-select{min-height:38px}
+.recording-meter-wrap{margin:10px 0}
+.recording-actions{margin-top:10px}
+.record-main-button{min-height:46px}
+.video-studio{width:100%;max-width:900px;padding:10px;gap:10px}
+.vs-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+.vs-card{padding:11px;min-width:0}
+.vs-preview-wrap{aspect-ratio:16/9!important}
+.vs-preview{object-fit:cover}
+.vs-actions,.vs-record-actions{gap:6px}
+.vs-btn,.vs-primary,.vs-record,.vs-stop{min-height:38px;padding:8px 10px}
+.vs-camera-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px;margin-top:9px;padding-top:9px}
+.vs-camera-settings>summary,.vs-camera-settings>.vs-note,.vs-camera-toggles{grid-column:1/-1}
+.vs-camera-settings>summary,.vs-device-manager>summary{list-style:none;cursor:pointer;min-height:34px;display:flex;align-items:center;gap:8px}
+.vs-camera-settings>summary::-webkit-details-marker,.vs-device-manager>summary::-webkit-details-marker{display:none}
+.vs-camera-settings>summary:after,.vs-device-manager>summary:after{content:"＋";margin-left:auto;color:var(--cyan);font-size:16px}
+.vs-camera-settings[open]>summary:after,.vs-device-manager[open]>summary:after{content:"−"}
+.vs-camera-settings .vs-field{min-width:0;margin:3px 0}
+.vs-camera-settings .vs-select{min-width:0;font-size:11px;padding:7px}
+.vs-camera-settings .vs-range-label{grid-column:1/-1}
+.vs-camera-toggles{gap:9px;flex-wrap:wrap}
+.vs-device-manager{margin-top:9px;padding-top:9px}
+.vs-device-manager>summary{font-size:11px;font-weight:900;letter-spacing:.13em;color:var(--cyan)}
+.vs-device-manager .vs-device-summary{min-width:0}
+.vs-controls .vs-field,.vs-controls .vs-select{min-width:0;width:100%}
+.vs-playlist{max-height:116px}
+.vs-audio{height:34px}
+.vs-note{font-size:10px;padding:7px}
+.vs-record-card{margin-bottom:8px}
+@media(max-width:430px){
+ #topbar{gap:4px;padding-inline:max(5px,env(safe-area-inset-left))}
+ .brand-mascot{width:27px;height:27px}
+ .brand-title{font-size:13px;letter-spacing:1px}
+ .brand-sub{font-size:8px}
+ .transport{gap:2px;padding:3px}
+ .transport-btn{min-width:29px;min-height:31px;padding:3px 5px;font-size:13px}
+ .display{min-width:60px;padding:3px 5px;font-size:11px}
+ .display.small{min-width:42px;font-size:9px}
+ .edit-iconbar{gap:2px}
+ .edit-iconbar .compact-toggle{width:29px;min-width:29px;height:32px;min-height:32px;font-size:15px}
+ .playlist-toolbar{gap:4px;padding:5px}
+ .zoom-label{font-size:9px}
+ .zoom-label input[type=range]{width:58px}
+ .vs-camera-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vs-camera-settings .vs-field{font-size:9px}
+ .vs-camera-settings .vs-select{font-size:10px}
+ .recording-studio-host{padding:7px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .recording-studio-host{padding:6px}
+ .recording-studio{gap:7px}
+ .recording-hero{padding:8px 12px}
+ .video-studio{padding:6px;gap:6px}
+ .vs-layout{grid-template-columns:minmax(0,1fr) minmax(250px,.9fr)}
+ .vs-preview-wrap{aspect-ratio:16/9!important}
+ .vs-camera-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:560px){
+ #view-playlist .playlist-toolbar{display:grid;grid-template-columns:34px 34px minmax(60px,1fr) 34px;grid-template-rows:34px 36px;gap:4px;padding:4px 6px;height:80px;min-height:80px;overflow:hidden;box-sizing:border-box}
+ #view-playlist .playlist-toolbar>.spacer{display:none}
+ #view-playlist .playlist-toolbar>#btn-add-track{grid-column:1;grid-row:1;padding:0;min-width:32px}
+ #view-playlist .playlist-toolbar>#btn-add-audio-track{grid-column:2;grid-row:1;padding:0;min-width:32px}
+ #view-playlist .playlist-toolbar>.zoom-label{grid-column:3;grid-row:1;justify-self:end}
+ #view-playlist .playlist-toolbar>.toolbar-more{grid-column:4;grid-row:1}
+ #view-playlist .playlist-toolbar>.edit-iconbar{grid-column:1/-1;grid-row:2;width:100%;justify-content:space-between;box-sizing:border-box;overflow-x:auto;border:0;padding:0;gap:1px}
+ #view-playlist .edit-iconbar .compact-toggle{width:28px;min-width:28px;height:32px;min-height:32px;font-size:14px}
+ #view-playlist .playlist-body{top:80px}
+}

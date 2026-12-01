@@ -124,7 +124,7 @@ function scheduleClip(track,clip,ch,fromSec,t0){
  if(clip.kind!=='audio'||!clip.audioBuffer)return;
  const when=t0+Math.max(0,clip.startSec-fromSec),offset=Math.max(0,fromSec-clip.startSec)+(clip.sourceOffsetSec||0),duration=Math.min(clip.lengthSec-Math.max(0,fromSec-clip.startSec),clip.audioBuffer.duration-offset);
  if(duration<=0)return;
- const src=ctx.createBufferSource();src.buffer=clip.audioBuffer;const g=ctx.createGain();src.connect(g);g.connect(ch.gain);src.start(when,offset,duration);
+ const src=ctx.createBufferSource();src.buffer=clip.audioBuffer;const g=ctx.createGain();const base=Math.pow(10,(Number(clip.gainDb)||0)/20);const fadeIn=Math.min(Number(clip.fadeInSec)||0,duration/2),fadeOut=Math.min(Number(clip.fadeOutSec)||0,duration/2);g.gain.setValueAtTime(fadeIn?0:base,when);if(fadeIn)g.gain.linearRampToValueAtTime(base,when+fadeIn);if(fadeOut){g.gain.setValueAtTime(base,when+duration-fadeOut);g.gain.linearRampToValueAtTime(0,when+duration);}src.connect(g);g.connect(ch.gain);src.start(when,offset,duration);
  const entry={source:src,gain:g,startTime:when,clipId:clip.id,trackId:track.id};src.onended=()=>{const i=activeSources.indexOf(entry);if(i>=0)activeSources.splice(i,1);};activeSources.push(entry);
 }
 export function stopAll(){for(const e of activeSources){try{e.source.stop();}catch{}try{e.gain.disconnect();}catch{}}activeSources=[];for(const pending of pendingVoices.values())pending.released=true;for(const [key,voice] of voices){try{voice.gain.gain.cancelScheduledValues(ctx.currentTime);voice.gain.gain.setTargetAtTime(.0001,ctx.currentTime,.025);voice.source.stop(ctx.currentTime+.12);}catch{}voices.delete(key);}}

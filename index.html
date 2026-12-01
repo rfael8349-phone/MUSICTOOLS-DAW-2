@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
 <meta name="theme-color" content="#eaf0f8" />
-<title>MUSICTOOL DAW V7.9.0</title>
-<link rel="manifest" href="manifest.webmanifest?v=7.9.0" />
+<title>MUSICTOOL DAW V8.0.0</title>
+<link rel="manifest" href="manifest.webmanifest?v=8.0.0" />
 <link rel="icon" href="assets/mascot.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="css/theme.css?v=7.9.0" />
-<link rel="stylesheet" href="css/main.css?v=7.9.0" />
-<link rel="stylesheet" href="css/adaptive-studio.css?v=7.9.0" />
-<link rel="stylesheet" href="css/video-studio.css?v=7.9.0" />
+<link rel="stylesheet" href="css/theme.css?v=8.0.0" />
+<link rel="stylesheet" href="css/main.css?v=8.0.0" />
+<link rel="stylesheet" href="css/adaptive-studio.css?v=8.0.0" />
+<link rel="stylesheet" href="css/video-studio.css?v=8.0.0" />
 </head>
 <body>
 <div id="app">
@@ -21,7 +21,7 @@
       <img src="assets/mascot.svg" alt="" class="brand-mascot" />
       <div class="brand-text">
         <span class="brand-title">MUSICTOOL</span>
-        <span class="brand-sub">DAW · V7.9.0</span>
+        <span class="brand-sub">DAW · V8.0.0</span>
       </div>
     </div>
 
@@ -50,8 +50,23 @@
     <!-- PLAYLIST -->
     <section class="view active" id="view-playlist" data-view="playlist">
       <div class="playlist-toolbar">
-        <button class="btn accent" id="btn-add-track">+ TRACK</button>
-        <button class="btn" id="btn-add-audio-track">+ AUDIO</button>
+        <button class="btn accent" id="btn-add-track" title="Añadir pista" aria-label="Añadir pista">＋</button>
+        <button class="btn" id="btn-add-audio-track" title="Añadir pista de audio" aria-label="Añadir pista de audio">♫</button>
+        <div class="edit-iconbar" role="toolbar" aria-label="Edición de clips">
+          <button class="compact-toggle" id="edit-undo" title="Deshacer" aria-label="Deshacer">↶</button>
+          <button class="compact-toggle" id="edit-redo" title="Rehacer" aria-label="Rehacer">↷</button>
+          <i></i>
+          <button class="compact-toggle" id="edit-cut" title="Cortar clip" aria-label="Cortar clip">✂</button>
+          <button class="compact-toggle" id="edit-copy" title="Copiar clip" aria-label="Copiar clip">⧉</button>
+          <button class="compact-toggle" id="edit-paste" title="Pegar en el cabezal" aria-label="Pegar clip">▣</button>
+          <button class="compact-toggle" id="edit-duplicate" title="Duplicar clip" aria-label="Duplicar clip">⧠</button>
+          <button class="compact-toggle" id="edit-split" title="Dividir en el cabezal" aria-label="Dividir clip">⫶</button>
+          <button class="compact-toggle" id="edit-fade-in" title="Fundido de entrada" aria-label="Fundido de entrada">◧</button>
+          <button class="compact-toggle" id="edit-fade-out" title="Fundido de salida" aria-label="Fundido de salida">◨</button>
+          <button class="compact-toggle" id="edit-normalize" title="Normalizar audio" aria-label="Normalizar audio">↗</button>
+          <button class="compact-toggle danger" id="edit-delete" title="Eliminar clip" aria-label="Eliminar clip">⌫</button>
+          <button class="compact-toggle" id="edit-export-track" title="Exportar pista seleccionada" aria-label="Exportar pista">⇩</button>
+        </div>
         <div class="spacer"></div>
         <label class="zoom-label">
           Zoom
@@ -155,7 +170,7 @@
 
 </div>
 
-<script type="module" src="js/app.js?v=7.9.0"></script>
-<script type="module" src="js/adaptive-studio.js?v=7.9.0"></script>
+<script type="module" src="js/app.js?v=8.0.0"></script>
+<script type="module" src="js/adaptive-studio.js?v=8.0.0"></script>
 </body>
 </html>
