@@ -681,7 +681,7 @@
   #topbar { padding-left:8px; padding-right:8px; }
   .playlist-body { grid-template-columns:176px minmax(0,1fr); }
   .track-header,.track-lane { height:50px; min-height:50px; }
-  #bottomnav { grid-template-columns:repeat(7,minmax(0,1fr)); }
+  #bottomnav { grid-template-columns:repeat(9,minmax(0,1fr)); }
 }
 
 /* Keep the phone-first touch layout intact in portrait. */
@@ -1336,7 +1336,7 @@ body::before{display:none}
 .record-main-button.is-recording{background:linear-gradient(135deg,#dc4545,#9d2020);animation:mt-record-pulse 1.2s infinite}
 .recording-hint strong{display:block;margin-bottom:8px;color:var(--cream);font-size:11px;letter-spacing:.1em}
 #view-studio{overflow:auto}
-#bottomnav{grid-template-columns:repeat(8,minmax(0,1fr))}
+#bottomnav{grid-template-columns:repeat(9,minmax(0,1fr))}
 .nav-btn .nav-label{font-size:clamp(6px,1.7vw,9px);letter-spacing:0}
 @media(max-width:520px){.recording-studio-host{padding:9px}.recording-actions{display:grid;grid-template-columns:1fr 1fr}.record-main-button{grid-column:1/-1}#bottomnav .nav-icon{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.recording-status.recording .recording-status-dot,.record-main-button.is-recording{animation:none}}
