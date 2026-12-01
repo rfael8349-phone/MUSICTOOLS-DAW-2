@@ -21,6 +21,10 @@ let activeDeviceId = null;
 let nativePermissionGranted = false;
 let nativeCaptureActive = false;
 let nativeInputGain = 1;
+let inputPeakDb = -60;
+let inputPeakAt = 0;
+function measureInputPeak(samples){let peak=0;for(let i=0;i<samples.length;i++)peak=Math.max(peak,Math.abs(samples[i]));if(peak>0){const db=20*Math.log10(peak);if(db>inputPeakDb||performance.now()-inputPeakAt>350)inputPeakDb=db;inputPeakAt=performance.now();}}
+export function getInputPeakDb(){const age=performance.now()-inputPeakAt;if(age>80)inputPeakDb=Math.max(-60,inputPeakDb-Math.min(24,(age-80)*.035));return inputPeakDb;}
 
 const WORKLET_URL = new URL('./worklets/recorder-processor.js', import.meta.url);
 let workletReady = false;
@@ -71,6 +75,7 @@ export async function listAudioInputs() {
 }
 
 export async function startRecording({ monitor = true, inputGainDb = 0, inputDeviceId = null } = {}) {
+  inputPeakDb = -60; inputPeakAt = performance.now();
   if (hasNativeAudioBridge()) {
     await requestMic(inputDeviceId);
     chunks = [];
@@ -146,7 +151,7 @@ export async function startRecording({ monitor = true, inputGainDb = 0, inputDev
       workletNode.connect(workletSilent);
       workletSilent.connect(ctx.destination);
       workletNode.port.onmessage = (e) => {
-        if (e.data instanceof Float32Array && acceptingChunks) chunks.push(e.data);
+        if (e.data instanceof Float32Array && acceptingChunks) { measureInputPeak(e.data); chunks.push(e.data); }
         if (e.data && e.data.type === 'stopped' && workletStopResolver) workletStopResolver();
       };
       captureGain.connect(workletNode);
@@ -162,6 +167,7 @@ export async function startRecording({ monitor = true, inputGainDb = 0, inputDev
   scriptNode.onaudioprocess = (ev) => {
     if (!recording) return;
     const inp = ev.inputBuffer.getChannelData(0);
+    measureInputPeak(inp);
     const copy = new Float32Array(inp.length);
     copy.set(inp);
     chunks.push(copy);
@@ -177,6 +183,7 @@ function appendNativeSamples(input, channels = 1) {
   if (channels <= 1) {
     const copy = new Float32Array(input.length);
     for (let i = 0; i < input.length; i++) copy[i] = input[i] * nativeInputGain;
+    measureInputPeak(copy);
     chunks.push(copy);
     return;
   }
@@ -187,6 +194,7 @@ function appendNativeSamples(input, channels = 1) {
     for (let channel = 0; channel < channels; channel++) sum += input[frame * channels + channel] || 0;
     mono[frame] = (sum / channels) * nativeInputGain;
   }
+  measureInputPeak(mono);
   chunks.push(mono);
 }
 
