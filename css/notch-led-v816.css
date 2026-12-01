@@ -28,7 +28,6 @@
   stroke-width:2.4;
 }
 #notch-led-fill{
-  stroke:url(#notch-led-gradient);
   stroke:#42e5c4;
   stroke-width:3.2;
   stroke-dasharray:1000;
