@@ -20,13 +20,13 @@ function setStatus(message,good=false){const s=host?.querySelector('[data-midi-s
 function midiInputs(){return nativeMode?[...attached.values()]:access?[...access.inputs.values()]:[];}
 function detach(){for(const input of midiInputs())input.onmidimessage=null;attached.clear();}
 function attachInputs(){
- if(!access)return;
- detach();
- for(const input of midiInputs()){
+ if(!access&&!nativeMode)return;
+ if(access){detach();for(const input of [...access.inputs.values()]){
   if(selectedInput!=='all'&&input.id!==selectedInput)continue;
   input.onmidimessage=event=>handleMessage(input,event);
   attached.set(input.id,input);
- }
+ }}else if(nativeMode&&selectedInput!=='all'){for(const [id,input] of [...attached])if(id!==selectedInput)attached.delete(id);}
+
  const count=attached.size;
  setStatus(count?count+' ENTRADA(S) MIDI LISTA(S)':'NO HAY CONTROLADORES MIDI DISPONIBLES',count>0);
  const select=host?.querySelector('[data-midi-input]');
@@ -37,6 +37,7 @@ function attachInputs(){
 }
 function handleMessage(input,event){
  const data=event.data||event.detail?.data;if(!data||data.length<2)return;
+ if(selectedInput!=='all'&&input.id!==selectedInput)return;
  const status=data[0],command=status&0xf0,channel=status&0x0f,pitch=data[1]&0x7f,value=(data[2]||0)&0x7f;
  const key=keyOf(input.id,channel,pitch);
  if(command===0x90&&value>0){
