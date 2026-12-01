@@ -1,0 +1,199 @@
+/* MUSICTOOL V8.2 — balanced DAW surface and robust iPhone safe areas.
+   Existing controls/IDs are intentionally preserved; this layer changes presentation only. */
+:root{
+  --mt-safe-top:env(safe-area-inset-top,0px);
+  --mt-safe-bottom:env(safe-area-inset-bottom,0px);
+  --mt-safe-left:env(safe-area-inset-left,0px);
+  --mt-safe-right:env(safe-area-inset-right,0px);
+  --mt-toolbar-h:46px;
+}
+html,body{width:100%;min-width:0;min-height:100%;overflow:hidden}
+#app{min-width:0;min-height:0}
+#topbar,#device-tools,#views,#bottomnav{min-width:0;box-sizing:border-box}
+#topbar{
+  background:var(--topbar-bg);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 3px 14px rgba(0,0,0,.12);
+  overflow:hidden;
+}
+#views{background:var(--bg);border:0;border-radius:0}
+.view{background:var(--bg);min-width:0;min-height:0}
+#device-tools{
+  background:var(--bg-2);
+  border-bottom:1px solid var(--border);
+  color:var(--text-dim);
+}
+#bottomnav{
+  background:var(--nav-bg);
+  border-top:1px solid var(--border);
+  box-shadow:0 -5px 18px rgba(0,0,0,.10);
+}
+.nav-btn{border-radius:0;color:var(--text-dim);letter-spacing:.035em}
+.nav-btn.active{color:var(--accent-strong);border-top-color:var(--accent);background:linear-gradient(180deg,var(--accent-soft),transparent)}
+.btn,.compact-toggle{border-radius:9px}
+.transport{border-radius:12px;background:var(--surface-sunken);border-color:var(--border);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.display{border-radius:7px}
+.playlist-toolbar{
+  min-height:var(--mt-toolbar-h);
+  height:var(--mt-toolbar-h);
+  padding:5px 8px;
+  gap:5px;
+  background:var(--bg-2);
+  border-bottom:1px solid var(--border);
+  align-items:center;
+}
+.playlist-toolbar .spacer{display:none}
+.edit-iconbar{display:flex;align-items:center;gap:3px;min-width:max-content}
+.edit-iconbar .compact-toggle{width:32px;min-width:32px;height:32px;min-height:32px;padding:3px;font-size:14px}
+.edit-iconbar i{height:20px;border-left:1px solid var(--border);margin-inline:2px}
+.toolbar-more{flex:0 0 auto}
+.toolbar-more-menu{z-index:30}
+.playlist-body{top:var(--mt-toolbar-h);grid-template-columns:clamp(112px,18vw,190px) minmax(0,1fr)}
+.track-headers{background:var(--bg-2);border-right:1px solid var(--border)}
+.track-header,.track-lane{min-width:0}
+.timeline-scroll{background:var(--bg);overscroll-behavior:contain}
+.track-ruler-spacer,.ruler{background:var(--surface-sunken);border-color:var(--border)}
+.clip{border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.placeholder-panel{max-width:1200px;padding:clamp(14px,2.4vw,28px)}
+.placeholder-panel h2{letter-spacing:.12em;border-bottom:1px solid var(--accent);padding-bottom:10px}
+.mixer-strips{gap:10px}
+.mixer-input,.mixer-strip{border-radius:12px;background:var(--surface);border-color:var(--border);box-shadow:0 5px 18px rgba(0,0,0,.08)}
+.toast{bottom:calc(var(--nav-h) + var(--mt-safe-bottom) + 10px)}
+button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:699px) and (orientation:portrait){
+  :root{--topbar-h:58px;--nav-h:62px;--mt-toolbar-h:44px}
+  #app{
+    padding:0!important;
+    gap:0!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:calc(var(--topbar-h) + var(--mt-safe-top)) 40px minmax(0,1fr) calc(var(--nav-h) + var(--mt-safe-bottom))!important;
+    grid-template-areas:none!important;
+  }
+  /* iOS Safari can report a zero inset in some browser-window configurations.
+     Reserve the iPhone camera/status strip as a minimum, then let env() enlarge it. */
+  @supports (-webkit-touch-callout:none){
+    :root{--mt-safe-top:max(env(safe-area-inset-top,0px),47px)}
+  }
+  #topbar{
+    grid-area:auto!important;
+    height:calc(var(--topbar-h) + var(--mt-safe-top));
+    min-height:0;
+    padding:var(--mt-safe-top) 6px 0!important;
+    gap:5px;
+    display:flex;
+    align-items:center;
+    overflow:hidden;
+    border:0;
+    border-bottom:1px solid var(--border);
+    border-radius:0;
+  }
+  .brand{display:none!important}
+  #workspace-switcher{display:none!important}
+  .transport{
+    flex:1 1 auto;
+    min-width:0;
+    justify-content:center;
+    gap:3px;
+    padding:3px;
+    border-radius:10px;
+  }
+  .transport-btn{flex:0 0 31px;width:31px;min-width:31px;min-height:36px;padding:3px;font-size:14px}
+  .display{flex:0 0 61px;min-width:61px;padding:4px 3px;font-size:10px;letter-spacing:0}
+  .display.small{flex-basis:45px;min-width:45px;padding:4px 2px;font-size:9px}
+  #display-sig{display:none}
+  #btn-metro{display:none}
+  .top-actions{flex:0 0 auto;gap:3px;margin:0}
+  .top-actions .btn{width:32px;min-width:32px;min-height:36px;padding:3px;font-size:13px}
+  #device-tools{
+    grid-area:auto!important;
+    min-height:40px;
+    max-height:40px;
+    height:40px;
+    padding:3px 6px;
+    gap:5px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+  }
+  #device-tools::-webkit-scrollbar{display:none}
+  #device-tools .device-status{display:none}
+  #device-tools>button{flex:0 0 auto;min-height:32px;padding:4px 8px;font-size:10px}
+  #layout-controls{flex:0 0 auto;margin:0;padding:0 0 0 6px;gap:4px;border-left:1px solid var(--border)}
+  #layout-controls label{font-size:8px}
+  #layout-controls input{width:48px;min-width:42px}
+  #layout-controls output{font-size:9px;min-width:30px}
+  #views{grid-area:auto!important;min-height:0;min-width:0;border:0;border-radius:0}
+  #bottomnav{
+    grid-area:auto!important;
+    display:grid!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr);
+    min-height:0;
+    height:calc(var(--nav-h) + var(--mt-safe-bottom));
+    padding:3px 2px var(--mt-safe-bottom)!important;
+    gap:0;
+    overflow:hidden;
+    border:0;
+    border-top:1px solid var(--border);
+  }
+  .nav-btn{
+    min-width:0;
+    min-height:0;
+    padding:4px 0;
+    gap:4px;
+    border:0;
+    border-top:2px solid transparent;
+    border-radius:8px;
+    letter-spacing:0;
+  }
+  .nav-btn .nav-icon{font-size:17px}
+  .nav-btn .nav-label{font-size:clamp(6px,1.8vw,8px);letter-spacing:0}
+  .nav-btn.active{border-top-color:var(--accent);background:var(--accent-soft)}
+  .playlist-toolbar{height:var(--mt-toolbar-h);min-height:var(--mt-toolbar-h);padding:4px 6px;gap:4px}
+  .playlist-toolbar>.btn{width:32px;min-width:32px;height:32px;min-height:32px;padding:3px}
+  .edit-iconbar{gap:2px}
+  .edit-iconbar .compact-toggle{width:29px;min-width:29px;height:31px;min-height:31px}
+  .zoom-label{font-size:9px;gap:3px}
+  .zoom-label input{width:54px}
+  .playlist-body{top:var(--mt-toolbar-h);grid-template-columns:clamp(96px,29vw,122px) minmax(0,1fr)}
+  .track-header,.track-lane{height:52px!important;min-height:52px;max-height:52px}
+  .track-header{padding-inline:5px;gap:4px}
+  .track-name{font-size:11px}
+  .track-controls{gap:2px}
+  .track-toggle{min-width:18px;padding:2px 4px}
+  .track-actions{display:none}
+  .placeholder-panel{padding:14px;max-width:none}
+  .mixer-strips{flex-wrap:nowrap;overflow-x:auto;align-items:stretch}
+  .mixer-strip{flex:0 0 132px;min-width:132px}
+  .toast{bottom:calc(var(--nav-h) + var(--mt-safe-bottom) + 8px);max-width:calc(100vw - 24px)}
+}
+@media(max-width:699px) and (orientation:landscape){
+  :root{--topbar-h:46px;--nav-h:48px;--mt-toolbar-h:40px;--mt-safe-top:env(safe-area-inset-top,0px)}
+  #app{padding:0!important;gap:0!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:calc(var(--topbar-h) + var(--mt-safe-top)) 36px minmax(0,1fr) calc(var(--nav-h) + var(--mt-safe-bottom))!important;grid-template-areas:none!important}
+  #topbar{height:calc(var(--topbar-h) + var(--mt-safe-top));padding:var(--mt-safe-top) max(8px,var(--mt-safe-left)) 0 max(8px,var(--mt-safe-right))!important;gap:8px}
+  .brand{display:flex!important}.brand-mascot{width:24px;height:24px}.brand-title{font-size:11px;letter-spacing:.5px}.brand-sub{display:none}
+  #workspace-switcher{display:none!important}
+  .transport{flex:1 1 auto;justify-content:center;gap:3px}
+  .transport-btn{min-width:30px;width:30px;min-height:32px}
+  .display{min-width:64px;flex-basis:64px;font-size:10px}
+  .display.small{min-width:46px;flex-basis:46px}
+  #display-sig{display:none}
+  #btn-metro{display:flex}
+  .top-actions .btn{min-width:32px;width:32px;min-height:32px}
+  #device-tools{height:36px;min-height:36px;max-height:36px;padding:2px 8px}
+  #views{min-height:0}
+  #bottomnav{grid-template-columns:repeat(8,minmax(0,1fr))!important;height:calc(var(--nav-h) + var(--mt-safe-bottom));padding:2px max(5px,var(--mt-safe-left)) var(--mt-safe-bottom) max(5px,var(--mt-safe-right))!important}
+  .nav-btn .nav-icon{font-size:15px}.nav-btn .nav-label{font-size:7px}
+  .playlist-toolbar{height:var(--mt-toolbar-h);min-height:var(--mt-toolbar-h)}
+  .edit-iconbar .compact-toggle{width:28px;min-width:28px;height:29px;min-height:29px}
+  .playlist-body{top:var(--mt-toolbar-h);grid-template-columns:116px minmax(0,1fr)}
+  .track-header,.track-lane{height:44px!important;min-height:44px;max-height:44px}
+}
+@media(min-width:700px){
+  #app{min-width:0}
+  #bottomnav{grid-template-columns:repeat(8,minmax(72px,1fr))}
+  .nav-btn .nav-label{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  #topbar,#bottomnav,.nav-btn,.btn,.compact-toggle{transition:none!important}
+}
