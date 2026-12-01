@@ -1,0 +1,91 @@
+/* MUSICTOOL V8.7 — focused, single-purpose workspaces.
+   Presentation layer only: existing audio, MIDI, project and recording logic is preserved. */
+:root{--focus-bg:#0d1218;--focus-panel:#151d26;--focus-line:#293744;--focus-text:#e7edf2;--focus-muted:#91a0ad;--focus-accent:#58c6c2}
+#views{background:var(--focus-bg)}
+.view{padding:0!important;min-width:0;min-height:0}
+.view.active{isolation:isolate}
+.view:not(#view-video){background:#111821;color:var(--focus-text)}
+/* Keep transport reachable, but remove branding/actions that consume the work surface. */
+body[data-active-view="pianoroll"] #topbar .brand,
+body[data-active-view="pianoroll"] #topbar .top-actions,
+body[data-active-view="mixer"] #topbar .brand,
+body[data-active-view="studio"] #topbar .brand,
+body[data-active-view="gear"] #topbar .brand{display:none!important}
+body[data-active-view="pianoroll"] #topbar,
+body[data-active-view="mixer"] #topbar,
+body[data-active-view="studio"] #topbar,
+body[data-active-view="gear"] #topbar{
+  justify-content:center;padding-inline:10px;background:#0d141b;border-bottom:1px solid #263541;
+}
+body[data-active-view="pianoroll"] #topbar .transport{width:min(100%,560px);justify-content:center;background:#151f29;border-color:#2d414e}
+body[data-active-view="pianoroll"] #bottomnav,
+body[data-active-view="mixer"] #bottomnav,
+body[data-active-view="studio"] #bottomnav,
+body[data-active-view="gear"] #bottomnav{background:#0b1117;border-color:#263541}
+#bottomnav>.nav-btn{color:#8e9ba6}
+#bottomnav>.nav-btn.active{color:#75d6d0;background:#172a31;border-color:#31545a;box-shadow:inset 0 1px #ffffff12,0 2px 8px #0004}
+/* Arrangement: timeline is the whole workspace, with a compact editing rail. */
+#view-playlist{background:#101720}
+#view-playlist .playlist-toolbar{background:#151f29;border-color:#293946;color:#aab8c4}
+#view-playlist .playlist-toolbar .btn,#view-playlist .compact-toggle{background:#202d38;border-color:#354754;color:#dce6ed}
+#view-playlist .playlist-body{background:#101720}
+/* Mixer: dedicated console, full-width and dark; strips scroll horizontally. */
+#view-mixer{background:radial-gradient(ellipse at 50% -18%,#263d4a 0,transparent 58%),linear-gradient(180deg,#101820,#080d12)}
+#view-mixer .placeholder-panel{max-width:none;height:100%;padding:clamp(12px,2vw,24px);overflow:auto}
+#view-mixer .placeholder-panel h2{margin:0 0 5px;color:#e8f0f3;font-size:clamp(18px,2.4vw,25px);letter-spacing:.16em;border:0}
+#view-mixer .placeholder-panel>.muted{margin:0;max-width:760px;color:#91a3ae;font-size:12px}
+#view-mixer .mixer-strips{min-height:0;align-items:flex-start;padding:18px 4px 28px;gap:12px}
+/* Composer: a single instrument/editor desk, not a generic card in a page. */
+#view-pianoroll{background:linear-gradient(180deg,#111a23,#0b1118)}
+#view-pianoroll .creative-view{width:100%;height:100%;max-width:none;margin:0;padding:clamp(12px,2vw,24px);display:flex;flex-direction:column;gap:12px;overflow:auto}
+#view-pianoroll .creative-heading{flex:0 0 auto;margin:0;padding:0 0 12px;border-bottom:1px solid #2a3a47;color:#eaf1f4;font-size:clamp(18px,2.4vw,26px);font-weight:800;letter-spacing:.1em}
+#view-pianoroll .creative-instrument{flex:0 0 auto;min-width:0;padding:12px;border:1px solid #2b3c49;border-radius:14px;background:linear-gradient(145deg,#1b2833,#121c25);box-shadow:0 12px 30px #0004}
+#view-pianoroll .creative-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+#view-pianoroll .creative-toolbar .studio-select{min-width:150px;max-width:220px;min-height:40px;padding:8px 12px;background:#0e171f;border:1px solid #405461;border-radius:9px;color:#e6eef2}
+#view-pianoroll .creative-label{color:#9eafb9;font-size:10px;font-weight:800;letter-spacing:.1em}
+#view-pianoroll .creative-toolbar .btn,#view-pianoroll .creative-toolbar .compact-toggle{min-width:40px;min-height:40px;border:1px solid #40515e;border-radius:9px;background:linear-gradient(#2c3c47,#1a2730);color:#e4edf1}
+#view-pianoroll .creative-toolbar .record-mini.active{background:#7d3036;border-color:#c45c64;color:white}
+#view-pianoroll .piano-keyboard{position:relative;width:100%;height:clamp(150px,27vh,245px);min-height:150px;overflow:hidden;border:1px solid #080c10;border-radius:9px;background:#080d12;touch-action:pan-y}
+#view-pianoroll .piano-white{position:absolute;top:0;height:100%;z-index:1;border:1px solid #aeb8bf;border-top:0;border-radius:0 0 5px 5px;background:linear-gradient(90deg,#d9e0e3,#fff 22%,#e8edef 85%,#c2cbd0);color:#26343d;display:flex;align-items:flex-end;justify-content:center;padding:0 0 9px;font-size:10px;font-weight:700;touch-action:none}
+#view-pianoroll .piano-white.pressed{background:linear-gradient(#b8d9d7,#d8efeb);box-shadow:inset 0 0 0 2px #4ba9a4}
+#view-pianoroll .piano-black{position:absolute;top:0;height:62%;z-index:2;border:1px solid #05080b;border-radius:0 0 5px 5px;background:linear-gradient(90deg,#080d12,#26323b 45%,#080d12);color:#dce6eb;font-size:8px;box-shadow:0 4px 7px #0009;touch-action:none}
+#view-pianoroll .piano-black.pressed{background:linear-gradient(90deg,#174d50,#347d7b,#153d42)}
+#view-pianoroll .creative-footnote{margin:8px 0 0;color:#8496a3;font-size:10px;line-height:1.5}
+#view-pianoroll .midi-editor-panel{flex:1 0 auto;min-height:120px;padding:14px;border:1px solid #2b3c49;border-radius:14px;background:#121c25}
+#view-pianoroll .midi-editor-panel .creative-heading{font-size:13px;letter-spacing:.12em}
+#view-pianoroll .midi-clip-card{margin-top:10px;padding:10px;border:1px solid #2c414e;border-radius:10px;background:#17232d}
+#view-pianoroll .midi-note-row{display:grid;grid-template-columns:90px minmax(0,1fr) 34px;align-items:center;gap:8px;margin:6px 0}
+#view-pianoroll .midi-note-lane{height:16px;position:relative;border-radius:4px;background:repeating-linear-gradient(90deg,#202f3a 0,#202f3a calc(6.25% - 1px),#30424f calc(6.25% - 1px),#30424f 6.25%)}
+#view-pianoroll .midi-note-bar{position:absolute;top:2px;bottom:2px;min-width:4px;border-radius:3px;background:linear-gradient(90deg,#3b9c9b,#83d7ca);box-shadow:0 0 8px #49b7ad55}
+#view-pianoroll .midi-note-row>.btn{min-width:30px;min-height:28px;padding:2px}
+/* Recording and library become independent, edge-to-edge work surfaces. */
+#view-studio{background:#101820}
+#view-studio .recording-studio-host{width:100%;height:100%;overflow:auto;padding:clamp(10px,2vw,22px)}
+#view-studio .recording-studio-host>*{max-width:1500px;margin-inline:auto}
+#view-gear{background:#101820}
+#view-gear>*{max-width:1500px;margin-inline:auto}
+#view-samples,#view-drummachine,#view-musictool,#view-launchpad{background:#111a23}
+#view-samples .placeholder-panel,#view-drummachine .placeholder-panel{max-width:none;min-height:100%;padding:clamp(14px,2vw,24px);color:#e6edf1}
+#view-samples .placeholder-panel h2,#view-drummachine .placeholder-panel h2{color:#e6edf1;border-color:#3e9f9e}
+#view-video{background:#080e14}
+@media(max-width:680px){
+ #view-pianoroll .creative-view{padding:10px;gap:9px}
+ #view-pianoroll .creative-instrument{padding:9px;border-radius:11px}
+ #view-pianoroll .creative-toolbar{gap:6px}
+ #view-pianoroll .creative-toolbar .studio-select{flex:1 1 145px;max-width:none;min-width:0}
+ #view-pianoroll .piano-keyboard{height:clamp(145px,25vh,205px)}
+ #view-pianoroll .midi-editor-panel{padding:10px}
+ #view-pianoroll .midi-note-row{grid-template-columns:66px minmax(0,1fr) 30px;gap:5px}
+ #view-pianoroll .midi-note-row .creative-footnote{font-size:9px}
+ #view-mixer .placeholder-panel{padding:12px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body[data-active-view="pianoroll"] #topbar{min-height:38px}
+ body[data-active-view="pianoroll"] #app{grid-template-rows:38px minmax(0,1fr) 46px}
+ #view-pianoroll .creative-view{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.8fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;overflow:hidden;padding:9px;gap:9px}
+ #view-pianoroll .creative-heading{grid-column:1/-1;padding-bottom:7px}
+ #view-pianoroll .creative-instrument{min-height:0;overflow:auto;padding:8px}
+ #view-pianoroll .piano-keyboard{height:clamp(120px,38vh,190px);min-height:120px}
+ #view-pianoroll .midi-editor-panel{min-height:0;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){#view-pianoroll *{scroll-behavior:auto!important;transition:none!important}}
