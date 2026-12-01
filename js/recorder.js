@@ -182,6 +182,7 @@ function appendNativeSamples(input, channels = 1) {
   if (channels <= 1) {
     const copy = new Float32Array(input.length);
     for (let i = 0; i < input.length; i++) copy[i] = input[i] * nativeInputGain;
+    measureInputPeak(copy);
     chunks.push(copy);
     return;
   }
@@ -192,6 +193,7 @@ function appendNativeSamples(input, channels = 1) {
     for (let channel = 0; channel < channels; channel++) sum += input[frame * channels + channel] || 0;
     mono[frame] = (sum / channels) * nativeInputGain;
   }
+  measureInputPeak(mono);
   chunks.push(mono);
 }
 
