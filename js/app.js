@@ -13,6 +13,7 @@ import { mountRecordingStudio } from './recording-studio.js';
 import { mountVideoStudio } from './video-studio.js';
 import { mountGearLibrary } from './gear-library.js';
 import { mountWorkspaceToolbars } from './workspace-toolbars-v813.js';
+import { mountNotchLed } from './notch-led.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -126,6 +127,7 @@ function showBootError(err) {
 
 async function boot() {
   // Critical controls are wired synchronously, before any storage/network wait.
+  mountNotchLed();
   setupAdaptiveWorkspace();
   wireTransport();
   wireNavigation();
@@ -185,7 +187,7 @@ async function boot() {
   preloadInstrumentSamples().then(({ready,total})=>{console.info('MUSICTOOL audio bank ready',ready+'/'+total);transport.toast(ready===total?'Banco de instrumentos listo · muestras guardadas':'Banco parcial '+ready+'/'+total+' · conecta internet y recarga');}).catch(err=>{console.warn('Sample preload:',err);transport.toast('No se pudo descargar el banco de sonidos');});
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=8.14.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
+    navigator.serviceWorker.register('service-worker.js?v=8.15.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
   }
 }
 
