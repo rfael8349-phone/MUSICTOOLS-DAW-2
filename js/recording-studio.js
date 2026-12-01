@@ -4,7 +4,7 @@ import { requestMic, hasMic, getStream } from './recorder.js';
 import { getContext } from './audio-engine.js';
 import { startRecord, stopRecord, toast } from './transport.js';
 import { saveProject } from './storage.js';
-import { exportSelectedTrack } from './playlist.js';
+import { exportSelectedTrack, editSelectedClip } from './playlist.js';
 
 const $=id=>document.getElementById(id);
 let host=null, meterTimer=null, analyser=null, meterData=null, meterSource=null, selectedInput=null;
@@ -46,9 +46,10 @@ function render(){
  const actions=el('div','recording-actions');const rec=el('button','record-main-button','●  EMPEZAR A GRABAR');rec.type='button';rec.onclick=async()=>{const t=selectedTrack();if(!t){toast('Crea primero una pista de audio');return;}state.selectedTrackId=t.id;try{if(state.isRecording){await stopRecord();rec.textContent='●  EMPEZAR A GRABAR';}else{await startRecord();if(hasMic()&&getStream())startMeter(getStream());} }catch(e){toast(e.message||'No se pudo iniciar la grabación');}};const stop=el('button','btn','■ DETENER');stop.type='button';stop.onclick=()=>stopRecord();
  actions.append(rec,stop);card.append(monitorNote,actions);
  const editBar=el('div','recording-edit-tools');
- const exportTrackBtn=el('button','recording-icon-btn','⇩');exportTrackBtn.type='button';exportTrackBtn.title='Exportar pista seleccionada en WAV';exportTrackBtn.setAttribute('aria-label','Exportar pista seleccionada');exportTrackBtn.onclick=()=>exportSelectedTrack();
- const editPlaylistBtn=el('button','recording-icon-btn','▤');editPlaylistBtn.type='button';editPlaylistBtn.title='Abrir edición multipista';editPlaylistBtn.setAttribute('aria-label','Abrir edición multipista');editPlaylistBtn.onclick=()=>document.querySelector('.nav-btn[data-target="playlist"]')?.click();
- editBar.append(exportTrackBtn,editPlaylistBtn);card.append(editBar);
+ const editActions=[['cut','✂','Cortar toma'],['copy','⧉','Copiar toma'],['paste','▣','Pegar toma'],['duplicate','⧠','Duplicar toma'],['split','⫶','Dividir en el cabezal'],['delete','⌫','Eliminar toma']];
+ for(const [action,glyph,label] of editActions){const b=el('button','recording-icon-btn',glyph);b.type='button';b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>editSelectedClip(action);editBar.append(b);}
+ const exportTrackBtn=el('button','recording-icon-btn','⇩');exportTrackBtn.type='button';exportTrackBtn.title='Exportar pista seleccionada en WAV';exportTrackBtn.setAttribute('aria-label','Exportar pista seleccionada');exportTrackBtn.onclick=()=>exportSelectedTrack();editBar.append(exportTrackBtn);
+ const editPlaylistBtn=el('button','recording-icon-btn','▤');editPlaylistBtn.type='button';editPlaylistBtn.title='Abrir edición multipista';editPlaylistBtn.setAttribute('aria-label','Abrir edición multipista');editPlaylistBtn.onclick=()=>document.querySelector('.nav-btn[data-target="playlist"]')?.click();editBar.append(editPlaylistBtn);card.append(editBar);
  const hint=el('div','recording-hint');hint.append(el('strong','','FLUJO DE GRABACIÓN'),el('p','','1. Selecciona la pista.  2. Comprueba el micrófono.  3. Pulsa Grabar: escucharás una cuenta de entrada de cuatro pulsos.  4. Pulsa Detener para guardar la toma como clip en la Playlist.'));
  wrap.append(hero,status,card,hint);host.append(wrap);
  if(hasMic()&&navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const inputs=ds.filter(d=>d.kind==='audioinput');if(inputs.length){status.querySelector('span').textContent='ENTRADA AUTORIZADA · '+(inputs[0].label||'MICRÓFONO DISPONIBLE');status.classList.add('connected');}}).catch(()=>{});}
