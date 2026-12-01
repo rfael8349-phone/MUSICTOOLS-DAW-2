@@ -36,3 +36,32 @@
 .vs-download{display:inline-flex;justify-content:center;align-items:center;background:#197e67;color:#fff;border-color:#259b7e}
 @media(max-width:760px){.vs-layout{grid-template-columns:1fr}.video-studio{padding:10px}.vs-card{padding:11px}.vs-preview-wrap{aspect-ratio:4/3}.vs-record-actions>*{flex:1}}
 @media(orientation:landscape) and (max-height:520px){.vs-layout{grid-template-columns:minmax(0,1fr) minmax(260px,.8fr)}.vs-preview-wrap{aspect-ratio:16/9}.video-studio{padding:8px;gap:8px}}
+
+
+/* Mobile Camera Studio controls */
+.vs-camera-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin-top:14px;padding-top:13px;border-top:1px solid var(--border)}
+.vs-camera-settings h3,.vs-camera-settings>.vs-note,.vs-camera-toggles{grid-column:1/-1}
+.vs-camera-settings .vs-field{margin:4px 0}
+.vs-camera-settings .vs-range-label{grid-column:1/-1;margin:7px 0}
+.vs-camera-toggles{display:flex;flex-wrap:wrap;gap:12px;padding:8px 0}
+.vs-check{display:inline-flex;align-items:center;gap:6px;color:var(--text-dim);font-size:10px}
+.vs-check input{accent-color:var(--cyan);width:16px;height:16px}
+.vs-grid-overlay{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 33.15%,#ffffff55 33.33%,transparent 33.5%,transparent 66.45%,#ffffff55 66.66%,transparent 66.85%),linear-gradient(0deg,transparent 33.15%,#ffffff55 33.33%,transparent 33.5%,transparent 66.45%,#ffffff55 66.66%,transparent 66.85%);z-index:2}
+.vs-grid-overlay[hidden]{display:none}
+.vs-preview{position:relative;z-index:1}
+.vs-preview-wrap{transition:aspect-ratio .18s ease}
+@media(max-width:520px){.vs-camera-settings{grid-template-columns:1fr}.vs-camera-settings h3,.vs-camera-settings>.vs-note,.vs-camera-toggles{grid-column:1}.vs-camera-toggles{gap:9px}}
+
+
+/* Universal virtual hardware panel */
+.vs-device-manager{margin-top:13px;padding-top:12px;border-top:1px solid var(--border);display:grid;gap:9px}
+.vs-device-head{font-size:11px;font-weight:900;letter-spacing:.13em;color:var(--cyan)}
+.vs-device-chassis{padding:12px;border-radius:12px;background:linear-gradient(145deg,#222d3c,#101722);color:#eaf2ff;border:1px solid #536278;box-shadow:inset 0 1px #ffffff18,0 8px 18px #0002}
+.vs-device-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;letter-spacing:.06em}
+.vs-device-top span{font-size:9px;color:#75dfbd}
+.vs-device-name{font-size:13px;font-weight:800;margin:10px 0;color:#fff;overflow-wrap:anywhere}
+.vs-device-ports{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vs-device-port{padding:8px;border-radius:8px;background:#ffffff0d;border:1px solid #ffffff20;display:grid;gap:4px}
+.vs-device-port b{font-size:10px;color:#72c9ff;letter-spacing:.1em}
+.vs-device-port span{font-size:9px;color:#c0ccda}
+.vs-device-foot{font-size:10px;line-height:1.45;color:var(--text-dim)}
