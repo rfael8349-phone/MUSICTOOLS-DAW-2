@@ -31,3 +31,19 @@ document.addEventListener('pointerup',()=>{clearTimeout(holdTimer);if(precision)
 document.addEventListener('pointercancel',()=>{clearTimeout(holdTimer);hideCursor();},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCursor();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hideCursor();});
+
+/* V7.8.1 — stable workspace controls: UI density and resizable track sidebar. */
+const layoutControls=document.createElement('div');
+layoutControls.id='layout-controls';
+layoutControls.innerHTML='<label for="workspace-size">INTERFAZ</label><input id="workspace-size" type="range" min="85" max="120" step="5" value="100" aria-label="Tamaño de interfaz"><output id="workspace-size-value">100%</output><span class="layout-divider"></span><label for="track-panel-size">PISTAS</label><input id="track-panel-size" type="range" min="90" max="280" step="5" value="170" aria-label="Ancho del panel de pistas"><output id="track-panel-value">170 px</output>';
+deviceBar.append(layoutControls);
+const uiSize=layoutControls.querySelector('#workspace-size');
+const uiValue=layoutControls.querySelector('#workspace-size-value');
+const trackSize=layoutControls.querySelector('#track-panel-size');
+const trackValue=layoutControls.querySelector('#track-panel-value');
+function applyWorkspaceSize(value){const n=Math.max(85,Math.min(120,Number(value)||100));document.documentElement.style.setProperty('--workspace-scale',String(n/100));uiSize.value=String(n);uiValue.value=n+'%';uiValue.textContent=n+'%';try{localStorage.setItem('musictool.workspace.scale',String(n));}catch{}}
+function applyTrackWidth(value){const n=Math.max(90,Math.min(280,Number(value)||170));document.documentElement.style.setProperty('--track-panel-width',n+'px');trackSize.value=String(n);trackValue.value=n+' px';trackValue.textContent=n+' px';try{localStorage.setItem('musictool.track-panel-width',String(n));}catch{}}
+let savedScale=100,savedTrack=170;try{savedScale=Number(localStorage.getItem('musictool.workspace.scale'))||100;savedTrack=Number(localStorage.getItem('musictool.track-panel-width'))||170;}catch{}
+uiSize.addEventListener('input',()=>applyWorkspaceSize(uiSize.value));
+trackSize.addEventListener('input',()=>applyTrackWidth(trackSize.value));
+applyWorkspaceSize(savedScale);applyTrackWidth(savedTrack);
