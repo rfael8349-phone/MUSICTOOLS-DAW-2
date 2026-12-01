@@ -29,7 +29,7 @@ const catalog = [
  {id:'electric-bass',name:'Finger Bass',category:'instruments',instrument:'bass',era:'sampled',description:'Bajo eléctrico muestreado para líneas graves.',tags:['bass','finger']}
 ];
 const categories=[['all','Todo'],['amplifiers','Amplificadores'],['cabinets','Pantallas'],['pedals','Pedales'],['studio','Estudio'],['synths','Sintetizadores'],['instruments','Instrumentos']];
-let activeCategory='all', activeInstrument='synth', midiAccess=null, held=new Set(), octave=3;
+let activeCategory='all', activeInstrument='synth-mono', midiAccess=null, held=new Set(), octave=3;
 
 function selectedTrack(){return state.tracks.find(t=>t.id===state.selectedTrackId)||state.tracks[0]||null;}
 function save(track){if(track)updateChannel(track);saveProject().catch(console.error);}
