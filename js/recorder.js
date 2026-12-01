@@ -27,6 +27,7 @@ let workletReady = false;
 
 export async function requestMic(deviceId = null) {
   if (hasNativeAudioBridge()) {
+    if (stream) { stream.getTracks().forEach(track => track.stop()); stream = null; }
     if (nativePermissionGranted && (deviceId || null) === activeDeviceId) return { native: true };
     const permission = await requestNativeAudioPermission();
     if (permission === false || permission?.granted === false) throw new Error('Microphone permission denied');
@@ -75,6 +76,12 @@ export async function startRecording({ monitor = true, inputGainDb = 0, inputDev
         channels: 1,
         sampleRate: 48000,
         bufferFrames: 256,
+        onStateChange: state => {
+          const status = String(state?.state || state?.type || state || '').toLowerCase();
+          if (status.includes('disconnect') || status.includes('interrupt') || status.includes('error')) {
+            console.warn('Native audio route state:', state);
+          }
+        },
         onAudioChunk: chunk => {
           if (!acceptingChunks) return;
           const payload = chunk?.data ?? chunk;
