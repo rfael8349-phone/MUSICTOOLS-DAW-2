@@ -1,8 +1,8 @@
 {
-  "name": "MUSICTOOL DAW V8.1.0",
+  "name": "MUSICTOOL DAW V8.2.0",
   "short_name": "MUSICTOOL",
   "description": "MUSICTOOL DAW with adaptive mobile, tablet and desktop workspaces, universal audio devices and mobile camera studio.",
-  "start_url": "./index.html?v=8.1.0",
+  "start_url": "./index.html?v=8.2.0",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
