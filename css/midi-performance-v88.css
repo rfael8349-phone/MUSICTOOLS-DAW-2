@@ -1,0 +1,27 @@
+/* V8.8 MIDI performance desk and embedded Piano Roll */
+.midi-performance-host{display:grid;gap:12px}
+.midi-performance-card{display:grid;gap:12px}
+.midi-desk-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.midi-desk-heading h3{margin:4px 0 0;color:#eaf1f4;font-size:14px;letter-spacing:.1em}
+.midi-device-status{padding:7px 10px;border:1px solid #5b4144;border-radius:7px;background:#2a1b20;color:#e7a5a9;font-size:9px;font-weight:850;letter-spacing:.1em}
+.midi-device-status.is-ready{border-color:#376d69;background:#142b2b;color:#83d9cd}
+.midi-desk-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.midi-desk-controls .recording-field{min-width:0}
+.midi-desk-controls .studio-select{width:100%;min-height:42px}
+.midi-desk-actions{display:flex;gap:8px;flex-wrap:wrap}
+.midi-desk-actions>*{flex:1 1 150px}
+.midi-desk-actions .record-main-button{min-height:44px}
+.midi-desk-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#80939f;font:800 9px ui-monospace,monospace;letter-spacing:.08em}
+.midi-roll-drawer{padding:0!important;overflow:hidden}
+.midi-roll-summary{padding:15px 16px;cursor:pointer;color:#a8e4dc;font-size:11px;font-weight:900;letter-spacing:.09em;list-style:none}
+.midi-roll-summary::-webkit-details-marker{display:none}
+.midi-roll-summary:after{content:"＋";float:right;color:#75d6d0}
+.midi-roll-drawer[open] .midi-roll-summary:after{content:"−"}
+.midi-roll-host{padding:0 12px 14px;min-width:0}
+.midi-roll-host .creative-heading{margin:0 0 10px;color:#eaf1f4;font-size:13px}
+.midi-roll-host .midi-clip-card{margin-top:10px;padding:10px;border:1px solid #2c414e;border-radius:10px;background:#17232d}
+.midi-roll-host .creative-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.midi-roll-host .midi-note-row{display:grid;grid-template-columns:90px minmax(0,1fr) 34px;align-items:center;gap:8px;margin:6px 0}
+.midi-roll-host .midi-note-lane{height:16px;position:relative;border-radius:4px;background:repeating-linear-gradient(90deg,#202f3a 0,#202f3a calc(6.25% - 1px),#30424f calc(6.25% - 1px),#30424f 6.25%)}
+.midi-roll-host .midi-note-bar{position:absolute;top:2px;bottom:2px;min-width:4px;border-radius:3px;background:linear-gradient(90deg,#3b9c9b,#83d7ca)}
+@media(max-width:620px){.midi-desk-controls{grid-template-columns:1fr}.midi-desk-heading{align-items:flex-start}.midi-roll-host .midi-note-row{grid-template-columns:66px minmax(0,1fr) 30px;gap:5px}}

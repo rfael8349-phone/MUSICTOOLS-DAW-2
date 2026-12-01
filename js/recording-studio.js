@@ -5,6 +5,8 @@ import { getContext } from './audio-engine.js';
 import { startRecord, stopRecord, toast } from './transport.js';
 import { saveProject } from './storage.js';
 import { exportSelectedTrack, editSelectedClip } from './playlist.js';
+import { mountMidiPerformanceDesk } from './midi-performance.js';
+import { mountMidiEditorInto } from './creative.js';
 
 const $=id=>document.getElementById(id);
 let host=null, meterTimer=null, analyser=null, meterData=null, meterSource=null, selectedInput=null;
@@ -51,7 +53,9 @@ function render(){
  const exportTrackBtn=el('button','recording-icon-btn','⇩');exportTrackBtn.type='button';exportTrackBtn.title='Exportar pista seleccionada en WAV';exportTrackBtn.setAttribute('aria-label','Exportar pista seleccionada');exportTrackBtn.onclick=()=>exportSelectedTrack();editBar.append(exportTrackBtn);
  const editPlaylistBtn=el('button','recording-icon-btn','▤');editPlaylistBtn.type='button';editPlaylistBtn.title='Abrir edición multipista';editPlaylistBtn.setAttribute('aria-label','Abrir edición multipista');editPlaylistBtn.onclick=()=>document.querySelector('.nav-btn[data-target="playlist"]')?.click();editBar.append(editPlaylistBtn);card.append(editBar);
  const hint=el('div','recording-hint');hint.append(el('strong','','FLUJO DE GRABACIÓN'),el('p','','1. Selecciona la pista.  2. Comprueba el micrófono.  3. Pulsa Grabar: escucharás una cuenta de entrada de cuatro pulsos.  4. Pulsa Detener para guardar la toma como clip en la Playlist.'));
- wrap.append(hero,status,card,hint);host.append(wrap);
+ const midiHost=el('div','midi-performance-host');midiHost.id='midi-performance-host';
+ const pianoDetails=el('details','recording-card midi-roll-drawer');const pianoSummary=el('summary','midi-roll-summary','♬  ABRIR PIANO ROLL · EDITAR NOTAS Y ACORDES');const pianoHost=el('div','midi-roll-host');pianoDetails.append(pianoSummary,pianoHost);
+ wrap.append(hero,status,card,midiHost,pianoDetails,hint);host.append(wrap);mountMidiPerformanceDesk(midiHost);mountMidiEditorInto(pianoHost);
  if(hasMic()&&navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const inputs=ds.filter(d=>d.kind==='audioinput');if(inputs.length){status.querySelector('span').textContent='ENTRADA AUTORIZADA · '+(inputs[0].label||'MICRÓFONO DISPONIBLE');status.classList.add('connected');}}).catch(()=>{});}
  if(hasMic()&&getStream())startMeter(getStream());
 }
