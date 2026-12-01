@@ -94,6 +94,7 @@ function wireNavigation() {
   for (const btn of document.querySelectorAll('.nav-btn')) {
     btn.addEventListener('click', () => {
       const target = btn.dataset.target;
+      document.body.dataset.activeView=target;
       setInstrumentView(target);
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === target));
@@ -101,7 +102,9 @@ function wireNavigation() {
       if (target === 'samples') mountSamples();
       if (target === 'mixer') playlist.renderMixer();
       if (target === 'gear') mountGearLibrary();
-      if (target === 'studio') { mountRecordingStudio(); mountVideoStudio(); }
+      if (target === 'studio') mountRecordingStudio();
+      if (target === 'video') mountVideoStudio(byId('video-studio-host'));
+      const more=btn.closest('.workspace-more'); if(more)more.open=false;
     });
   }
 }
@@ -167,7 +170,7 @@ async function boot() {
     mountLaunchpad();
     mountTools();
     mountRecordingStudio();
-    mountVideoStudio();
+    mountVideoStudio(byId('video-studio-host'));
     mountGearLibrary();
     playlist.renderMixer();
   } catch (err) {

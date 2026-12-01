@@ -14,7 +14,8 @@ function buildUI(){
   if(!host)return;
   const root=make('section','video-studio');
   const head=make('header','video-studio-head');
-  head.append(make('span','video-studio-kicker','MUSICTOOL · VIDEO STUDIO'),make('h2','','GRABACIÓN MUSICAL'),make('p','','Cámara + pista instrumental + entrada de guitarra o micrófono en una sola toma.'));
+  const back=make('button','vs-btn vs-workspace-back','← VOLVER AL ESTUDIO');back.type='button';back.addEventListener('click',()=>document.querySelector('.nav-btn[data-target="playlist"]')?.click());
+  head.append(back,make('span','video-studio-kicker','MUSICTOOL · VIDEO STUDIO'),make('h2','','GRABACIÓN MUSICAL'),make('p','','Cámara + pista instrumental + entrada de guitarra o micrófono en una sola toma.'));
   const status=make('div','vs-status','●  PREPARADO · ACTIVA LA CÁMARA');status.id='vs-status';
   const layout=make('div','vs-layout');
   const previewCard=make('section','vs-card vs-preview-card');
