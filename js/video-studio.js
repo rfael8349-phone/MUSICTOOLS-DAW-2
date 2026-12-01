@@ -107,7 +107,7 @@ function renderPlaylist(){
 }
 function selectTrack(i){
   selectedTrack=i;const t=tracks[i];if(!t)return;
-  const player=$('vs-audio');player.pause();if(currentTrackUrl)URL.revokeObjectURL(currentTrackUrl);currentTrackUrl=t.url;player.src=t.url;player.load();
+  const player=$('vs-audio');player.pause();currentTrackUrl=t.url;player.src=t.url;player.load();
   renderPlaylist();ensureAudio().catch(console.warn);
 }
 async function startVideoRecording(){
