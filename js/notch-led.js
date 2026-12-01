@@ -1,5 +1,5 @@
 import { state } from './state.js';
-import { getMasterPeakDb } from './audio-engine.js';
+import { getMasterPeakDb } from './audio-engine.js';\nimport { getInputPeakDb } from './recorder.js';
 
 export function mountNotchLed(){
   const strip=document.getElementById('notch-led-strip');
@@ -43,7 +43,7 @@ export function mountNotchLed(){
   const draw=()=>{
     const active=state.isPlaying||state.isRecording;
     if(active){
-      const db=getMasterPeakDb();
+      const db=state.isRecording?getInputPeakDb():getMasterPeakDb();
       strip.dataset.mode=strip.classList.contains('is-beat')?'beat':'meter';
       if(!strip.classList.contains('is-beat'))setSignalState(db);
     }else if(!strip.classList.contains('is-beat')){
