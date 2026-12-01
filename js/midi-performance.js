@@ -4,6 +4,7 @@ import { playInstrumentNote, stopInstrumentNote, resume } from './audio-engine.j
 import { saveProject } from './storage.js';
 import { refreshAll } from './playlist.js';
 import { toast } from './transport.js';
+import { refreshMidiEditor } from './creative.js';
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
@@ -67,7 +68,7 @@ async function stopRecording(){
  const clip={id:'midi_'+Date.now().toString(36),kind:'midi',startSec:capture.startSec,lengthSec:Math.max(.25,end),name:'Interpretación MIDI · '+bank,instrument:bank,notes:capture.notes};
  const track=state.tracks.find(t=>t.id===capture.trackId);
  if(!track){toast('No se encontró la pista MIDI');return;}
- track.clips.push(clip);lastClip=clip;await saveProject();refreshAll();
+ track.clips.push(clip);lastClip=clip;await saveProject();refreshAll();refreshMidiEditor();
  setStatus('INTERPRETACIÓN GUARDADA · '+capture.notes.length+' NOTAS',true);
  toast('Interpretación MIDI guardada · '+capture.notes.length+' notas');
 }
