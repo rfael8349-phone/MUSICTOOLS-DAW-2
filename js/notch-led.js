@@ -15,7 +15,7 @@ export function mountNotchLed(){
     strip.dataset.accent=detail.accent?'true':'false';
     strip.dataset.beat=String(detail.beat||1);
     strip.classList.add('is-beat');
-    fill.style.transform='scaleX(1)';
+    fill.style.strokeDashoffset='0';
     if(beatTimer)clearTimeout(beatTimer);
     beatTimer=setTimeout(()=>{
       strip.classList.remove('is-beat');
@@ -30,11 +30,11 @@ export function mountNotchLed(){
     if(active){
       const level=Math.max(0,Math.min(1,getMasterLevel()*2.8));
       strip.dataset.mode=strip.classList.contains('is-beat')?'beat':'meter';
-      if(!strip.classList.contains('is-beat'))fill.style.transform='scaleX('+Math.max(.012,level).toFixed(3)+')';
+      if(!strip.classList.contains('is-beat'))fill.style.strokeDashoffset=String(1000-(Math.max(.012,level)*1000));
       strip.setAttribute('aria-label','Medidor de salida '+Math.round(level*100)+' por ciento');
     }else if(!strip.classList.contains('is-beat')){
       strip.dataset.mode='idle';
-      fill.style.transform='scaleX(.012)';
+      fill.style.strokeDashoffset='988';
       strip.setAttribute('aria-label','Indicador de metrónomo y nivel de audio');
     }
     frame=requestAnimationFrame(draw);
