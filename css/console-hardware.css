@@ -1,0 +1,134 @@
+/* MUSICTOOL V8.5 — tactile metal console and in-place channel expansion. */
+#view-mixer{
+  background:
+    radial-gradient(ellipse at 50% -20%,rgba(116,151,177,.20),transparent 55%),
+    linear-gradient(180deg,#111923 0%,#080d13 100%);
+}
+#view-mixer .placeholder-panel{max-width:none;padding:clamp(10px,2vw,22px);color:#e7edf2}
+#view-mixer .placeholder-panel h2{color:#e8eef3;border-color:#4aa6b5;letter-spacing:.16em}
+#view-mixer .muted{color:#9baab7}
+#view-mixer .mixer-strips{
+  align-items:flex-start;
+  gap:12px;
+  padding:14px 5px 26px;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;
+}
+#view-mixer .console-channel,
+#view-mixer .console-master{
+  position:relative;
+  flex:0 0 184px;
+  min-width:184px;
+  max-width:184px;
+  padding:12px 10px;
+  overflow:visible;
+  border:1px solid #53616d;
+  border-radius:8px;
+  color:#e7edf2;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.09),transparent 28%),
+    linear-gradient(180deg,#303941 0%,#171e25 38%,#0d1319 100%);
+  box-shadow:inset 0 1px rgba(255,255,255,.19),inset 0 -2px 5px #0009,0 8px 20px #0007;
+  transition:flex-basis .32s cubic-bezier(.2,.8,.2,1),max-width .32s,width .32s,box-shadow .25s,transform .25s;
+  scroll-snap-align:start;
+}
+#view-mixer .console-channel::before,
+#view-mixer .console-master::before{
+  content:"";
+  position:absolute;inset:3px 4px auto;height:1px;
+  background:linear-gradient(90deg,transparent,#ffffff55,transparent);
+  pointer-events:none;
+}
+#view-mixer .console-channel.expanded{
+  flex-basis:min(610px,calc(100vw - 42px));
+  min-width:min(610px,calc(100vw - 42px));
+  max-width:min(610px,calc(100vw - 42px));
+  box-shadow:inset 0 1px #ffffff35,0 12px 34px #000b,0 0 0 1px #70c8d455;
+  z-index:2;
+}
+#view-mixer .console-channel-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:32px;padding:2px 3px 9px;border-bottom:1px solid #53616d;
+}
+#view-mixer .mixer-track-name{color:#f2f5f7;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+#view-mixer .console-quick-knobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px 2px}
+#view-mixer .console-knob{
+  min-width:0;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:6px 2px;border:1px solid #53616c;border-radius:7px;color:#e8eef2;
+  background:linear-gradient(145deg,#3b454d,#171e24 70%);
+  box-shadow:inset 0 1px #ffffff2a,inset 0 -2px 4px #0009,0 3px 7px #0006;
+  touch-action:manipulation;
+}
+#view-mixer .console-knob:active{transform:translateY(1px);background:linear-gradient(145deg,#46545d,#1b252c)}
+#view-mixer .console-knob-dial{
+  position:relative;width:42px;height:42px;border-radius:50%;
+  border:2px solid #77838b;
+  background:radial-gradient(circle at 34% 27%,#77828a 0,#3b444b 24%,#171d22 67%,#090d11 100%);
+  box-shadow:inset 0 2px 4px #ffffff35,inset 0 -4px 6px #000b,0 2px 4px #0009;
+}
+#view-mixer .console-knob-dial::after{
+  content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid #ffffff18;
+}
+#view-mixer .console-knob-dial i{
+  position:absolute;left:19px;top:4px;width:2px;height:12px;border-radius:2px;
+  background:#d8f5f3;box-shadow:0 0 5px #6dd9d0;transform-origin:1px 17px;
+}
+#view-mixer .console-knob-name{font-size:8px;font-weight:900;letter-spacing:.09em;color:#aebbc4}
+#view-mixer .console-knob-value{font:10px ui-monospace,monospace;color:#8ce4dc}
+#view-mixer .console-open-channel{
+  width:100%;min-height:34px;border:1px solid #52636e;border-radius:5px;
+  color:#d5e4e9;background:linear-gradient(#35444c,#1b272d);
+  font-size:9px;font-weight:900;letter-spacing:.12em;
+  box-shadow:inset 0 1px #ffffff20;
+}
+#view-mixer .console-expanded{
+  display:block;position:relative;width:100%;max-height:0;opacity:0;overflow:hidden;
+  margin-top:0;padding:0;border:1px solid transparent;border-radius:7px;
+  background:linear-gradient(145deg,#222d34,#10171d);
+  transform:translateY(-7px);
+  transition:max-height .34s ease,opacity .22s ease,transform .3s ease,margin .3s ease,padding .3s ease;
+}
+#view-mixer .console-expanded.visible{
+  max-height:1100px;opacity:1;transform:translateY(0);margin-top:9px;padding:10px;
+  border-color:#586873;
+}
+#view-mixer .console-expanded-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 0 9px;border-bottom:1px solid #52616a;color:#a9e7e1;
+  font-size:10px;letter-spacing:.12em;
+}
+#view-mixer .console-collapse{
+  width:34px;height:30px;border:1px solid #64747e;border-radius:5px;
+  background:linear-gradient(#46535a,#202a30);color:#fff;font-size:17px;
+}
+#view-mixer .console-processing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-top:9px}
+#view-mixer .console-module{
+  min-width:0;padding:10px;border:1px solid #46545d;border-radius:6px;
+  background:linear-gradient(155deg,#29343b,#151d23);
+  box-shadow:inset 0 1px #ffffff0b;
+}
+#view-mixer .console-module h4{
+  margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid #45545d;
+  color:#8ddbd4;font-size:9px;letter-spacing:.12em;
+}
+#view-mixer .console-module .studio-control{padding:5px 0;gap:5px;font-size:9px}
+#view-mixer .console-module .studio-control-label{color:#c3cdd2}
+#view-mixer .console-module output{color:#8ce4dc}
+#view-mixer .console-module input[type=range]{accent-color:#68cfc5;min-height:20px}
+#view-mixer .console-effect-toggle{display:flex;align-items:center;gap:7px;min-height:31px;color:#d0dbe0;font-size:9px}
+#view-mixer .console-effect-toggle input[type=checkbox]{accent-color:#63c9bd;width:16px;height:16px}
+#view-mixer .console-effect-mix{width:72px;min-width:55px;accent-color:#63c9bd}
+#view-mixer .mixer-meter{height:7px;border-color:#5c6a71;background:#080e12}
+@media(max-width:600px){
+  #view-mixer .placeholder-panel{padding:9px}
+  #view-mixer .mixer-strips{gap:9px}
+  #view-mixer .console-channel.expanded{flex-basis:min( calc(100vw - 28px), 540px);min-width:min(calc(100vw - 28px),540px);max-width:min(calc(100vw - 28px),540px)}
+  #view-mixer .console-processing-grid{grid-template-columns:1fr}
+  #view-mixer .console-module{padding:9px}
+  #view-mixer .console-module .studio-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.2fr);align-items:center}
+  #view-mixer .console-module .studio-control-label{grid-column:1}
+  #view-mixer .console-module .studio-control input[type=range]{grid-column:2;grid-row:1}
+}
+@media(prefers-reduced-motion:reduce){
+  #view-mixer .console-channel,#view-mixer .console-expanded{transition:none!important}
+}
