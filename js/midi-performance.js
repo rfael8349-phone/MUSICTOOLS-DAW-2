@@ -5,6 +5,7 @@ import { saveProject } from './storage.js';
 import { refreshAll } from './playlist.js';
 import { toast } from './transport.js';
 import { refreshMidiEditor } from './creative.js';
+import { getNativeMidiBridge, connectNativeMidi, disconnectNativeMidi } from './native-midi-bridge.js';
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
@@ -13,19 +14,19 @@ const banks=[
  ['bass','Bajo · sampled'],['synth','Synth · virtual'],['synth-poly','Synth polifónico · virtual'],
  ['drum','Batería · GM'],['pad','Percusión · pads']
 ];
-let access=null,host=null,recording=null,bank='piano',selectedInput='all',attached=new Map(),active=new Map(),lastClip=null;
+let access=null,nativeMode=false,host=null,recording=null,bank='piano',selectedInput='all',attached=new Map(),active=new Map(),lastClip=null;
 const keyOf=(input,channel,pitch)=>input+':'+channel+':'+pitch;
 function setStatus(message,good=false){const s=host?.querySelector('[data-midi-status]');if(s){s.textContent=message;s.classList.toggle('is-ready',good);}}
-function midiInputs(){return access?[...access.inputs.values()]:[];}
+function midiInputs(){return nativeMode?[...attached.values()]:access?[...access.inputs.values()]:[];}
 function detach(){for(const input of midiInputs())input.onmidimessage=null;attached.clear();}
 function attachInputs(){
- if(!access)return;
- detach();
- for(const input of midiInputs()){
+ if(!access&&!nativeMode)return;
+ if(access){detach();for(const input of [...access.inputs.values()]){
   if(selectedInput!=='all'&&input.id!==selectedInput)continue;
   input.onmidimessage=event=>handleMessage(input,event);
   attached.set(input.id,input);
- }
+ }}else if(nativeMode&&selectedInput!=='all'){for(const [id,input] of [...attached])if(id!==selectedInput)attached.delete(id);}
+
  const count=attached.size;
  setStatus(count?count+' ENTRADA(S) MIDI LISTA(S)':'NO HAY CONTROLADORES MIDI DISPONIBLES',count>0);
  const select=host?.querySelector('[data-midi-input]');
@@ -35,16 +36,16 @@ function attachInputs(){
  }
 }
 function handleMessage(input,event){
- const data=event.data;if(!data||data.length<2)return;
+ const data=event.data||event.detail?.data;if(!data||data.length<2)return;
+ if(selectedInput!=='all'&&input.id!==selectedInput)return;
  const status=data[0],command=status&0xf0,channel=status&0x0f,pitch=data[1]&0x7f,value=(data[2]||0)&0x7f;
  const key=keyOf(input.id,channel,pitch);
  if(command===0x90&&value>0){
   resume();const velocity=value/127;
-  playInstrumentNote(bank,pitch,velocity);
-  if(recording)active.set(key,{pitch,time:Math.max(0,(performance.now()-recording.started)/1000),velocity,channel,source:input.name||input.id});
+  const voiceBank=bank;playInstrumentNote(voiceBank,pitch,velocity);
+  if(recording)active.set(key,{pitch,time:Math.max(0,(performance.now()-recording.started)/1000),velocity,channel,source:input.name||input.id,instrument:voiceBank});
  }else if(command===0x80||(command===0x90&&value===0)){
-  stopInstrumentNote(pitch,bank);
-  const note=active.get(key);
+  const note=active.get(key);if(note?.instrument)stopInstrumentNote(pitch,note.instrument);else stopInstrumentNote(pitch,bank);
   if(note&&recording){note.duration=Math.max(.035,(performance.now()-recording.started)/1000-note.time);recording.notes.push(note);}
   active.delete(key);
  }else if(command===0xb0&&pitch===64){
@@ -86,14 +87,16 @@ export function mountMidiPerformanceDesk(target){
  bankWrap.append(bankSelect);controls.append(inputWrap,bankWrap);card.append(controls);
  const actions=el('div','midi-desk-actions');
  const connect=el('button','btn accent','↗ CONECTAR MIDI');connect.type='button';connect.onclick=async()=>{
-  if(access){detach();access=null;connect.textContent='↗ CONECTAR MIDI';setStatus('MIDI DESCONECTADO');return;}
+  if(access||nativeMode){detach();if(nativeMode)await disconnectNativeMidi().catch(()=>{});nativeMode=false;access=null;connect.textContent='↗ CONECTAR MIDI';setStatus('MIDI DESCONECTADO');return;}
+  const nativeBridge=getNativeMidiBridge();
+  if(nativeBridge){try{const result=await connectNativeMidi({onMessage:message=>{const input={id:message.inputId||'native-midi',name:message.inputName||'Native MIDI'};handleMessage(input,{data:message.data});},onStateChange:change=>{attached=new Map((change.inputs||[]).map(input=>[input.id,input]));attachInputs();}});nativeMode=true;attached=new Map((result.inputs||[]).map(input=>[input.id,input]));attachInputs();connect.textContent='DESCONECTAR MIDI';toast('MIDI nativo conectado');return;}catch(error){setStatus('ERROR EN MIDI NATIVO');toast(error.message||'No se pudo conectar MIDI nativo');return;}}
   if(!navigator.requestMIDIAccess){setStatus('ESTE NAVEGADOR NO OFRECE WEB MIDI');toast('Web MIDI no está disponible aquí. En iPhone Safari puede requerirse una app nativa o un navegador compatible.');return;}
   try{access=await navigator.requestMIDIAccess({sysex:false});access.onstatechange=()=>attachInputs();attachInputs();connect.textContent='DESconectar MIDI';toast('Sistema MIDI preparado');}
   catch(error){setStatus('PERMISO MIDI DENEGADO');toast(error.message||'No se pudo acceder a MIDI');}
  };
  const rec=el('button','record-main-button','●  GRABAR INTERPRETACIÓN');rec.type='button';rec.onclick=async()=>{
   if(recording){await stopRecording();rec.textContent='●  GRABAR INTERPRETACIÓN';rec.classList.remove('is-recording');return;}
-  if(!access||!attached.size){toast('Conecta primero un controlador MIDI');return;}
+  if((!access&&!nativeMode)||!attached.size){toast('Conecta primero un controlador MIDI');return;}
   const track=makeTrack();recording={trackId:track.id,started:performance.now(),startSec:Math.max(0,state.playhead),notes:[]};active.clear();
   rec.textContent='■  FINALIZAR MIDI';rec.classList.add('is-recording');setStatus('GRABANDO · '+track.name,true);toast('Grabación MIDI iniciada · toca acordes, notas o ritmos');
  };
