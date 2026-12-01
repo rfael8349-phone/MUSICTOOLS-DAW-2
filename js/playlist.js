@@ -404,6 +404,7 @@ function renderClip(track, clip) {
     } else {
       state.selectedTrackId = track.id;
       state.selectedClipId = clip.id;
+      updateEditToolbar();
       showClipMenu(track, clip);
     }
   };
