@@ -10,6 +10,7 @@ import { mountCreative } from './creative.js';
 import { mountLaunchpad } from './launchpad.js';
 import { mountTools } from './tools.js';
 import { mountRecordingStudio } from './recording-studio.js';
+import { mountVideoStudio } from './video-studio.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -63,7 +64,7 @@ function wireNavigation() {
       if (target === 'playlist') playlist.refreshAll();
       if (target === 'samples') mountSamples();
       if (target === 'mixer') playlist.renderMixer();
-      if (target === 'studio') mountRecordingStudio();
+      if (target === 'studio') { mountRecordingStudio(); mountVideoStudio(); }
     });
   }
 }
@@ -128,6 +129,7 @@ async function boot() {
     mountLaunchpad();
     mountTools();
     mountRecordingStudio();
+    mountVideoStudio();
     playlist.renderMixer();
   } catch (err) {
     showBootError(err);
