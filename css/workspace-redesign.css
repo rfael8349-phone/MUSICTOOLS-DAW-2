@@ -126,7 +126,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
   #bottomnav{
     grid-area:auto!important;
     display:grid!important;
-    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    grid-template-columns:repeat(9,minmax(0,1fr))!important;
     grid-template-rows:minmax(0,1fr);
     min-height:0;
     height:calc(var(--nav-h) + var(--mt-safe-bottom));
@@ -182,7 +182,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
   .top-actions .btn{min-width:32px;width:32px;min-height:32px}
   #device-tools{height:36px;min-height:36px;max-height:36px;padding:2px 8px}
   #views{min-height:0}
-  #bottomnav{grid-template-columns:repeat(8,minmax(0,1fr))!important;height:calc(var(--nav-h) + var(--mt-safe-bottom));padding:2px max(5px,var(--mt-safe-left)) var(--mt-safe-bottom) max(5px,var(--mt-safe-right))!important}
+  #bottomnav{grid-template-columns:repeat(9,minmax(0,1fr))!important;height:calc(var(--nav-h) + var(--mt-safe-bottom));padding:2px max(5px,var(--mt-safe-left)) var(--mt-safe-bottom) max(5px,var(--mt-safe-right))!important}
   .nav-btn .nav-icon{font-size:15px}.nav-btn .nav-label{font-size:7px}
   .playlist-toolbar{height:var(--mt-toolbar-h);min-height:var(--mt-toolbar-h)}
   .edit-iconbar .compact-toggle{width:28px;min-width:28px;height:29px;min-height:29px}
@@ -191,7 +191,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 }
 @media(min-width:700px){
   #app{min-width:0}
-  #bottomnav{grid-template-columns:repeat(8,minmax(72px,1fr))}
+  #bottomnav{grid-template-columns:repeat(9,minmax(58px,1fr))}
   .nav-btn .nav-label{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){
