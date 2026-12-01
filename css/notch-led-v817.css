@@ -1,0 +1,22 @@
+/* V8.17 — minimal LED drawn just below the physical cutout; never over sensors. */
+#notch-led-strip{
+  position:fixed;z-index:10000;top:0;left:0;right:0;
+  height:max(48px,env(safe-area-inset-top,54px));
+  pointer-events:none;overflow:visible;opacity:.94;
+}
+#notch-led-contour{display:block;width:100%;height:100%;overflow:visible}
+.notch-led-track,#notch-led-fill{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.notch-led-track{stroke:rgba(132,157,169,.18);stroke-width:1.6}
+#notch-led-fill{
+  stroke:#42e5c4;stroke-width:2.2;stroke-dasharray:1000;stroke-dashoffset:1000;
+  filter:drop-shadow(0 0 2px currentColor);
+  transition:stroke-dashoffset 55ms linear,stroke .08s ease,filter .08s ease;
+}
+#notch-led-strip[data-mode="idle"]{opacity:.22}
+#notch-led-strip[data-mode="meter"] #notch-led-fill{stroke:#42e5c4;color:#42e5c4}
+#notch-led-strip[data-alert="warning"] #notch-led-fill{stroke:#ffbf4a;color:#ffbf4a;filter:drop-shadow(0 0 3px #ffbf4a)}
+#notch-led-strip[data-alert="clip"] #notch-led-fill{stroke:#ff4d5e;color:#ff4d5e;filter:drop-shadow(0 0 4px #ff4d5e) drop-shadow(0 0 8px rgba(255,77,94,.7))}
+#notch-led-strip[data-mode="beat"] #notch-led-fill{stroke:#4be4c2;color:#4be4c2;filter:drop-shadow(0 0 4px #4be4c2)}
+#notch-led-strip[data-mode="beat"][data-accent="true"] #notch-led-fill{stroke:#ffd166;color:#ffd166;filter:drop-shadow(0 0 4px #ffd166)}
+@media (orientation:landscape),(min-width:700px){#notch-led-strip{display:none}}
+@media(prefers-reduced-motion:reduce){#notch-led-fill{transition:none!important}}
