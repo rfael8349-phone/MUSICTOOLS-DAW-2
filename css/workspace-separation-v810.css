@@ -1,0 +1,106 @@
+/* MUSICTOOL V8.10 — real workspace separation and reduced control clutter. */
+:root{--ws-bg:#0d141b;--ws-panel:#151f29;--ws-border:#2a3a47;--ws-text:#e7eef2;--ws-muted:#91a2ae;--ws-accent:#66cfc5}
+#app{background:var(--ws-bg)}
+#topbar{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-inline:max(10px,env(safe-area-inset-left));background:linear-gradient(180deg,#17232d,#101820);border-bottom:1px solid #2b3c48;box-shadow:0 4px 18px #0003}
+#topbar .brand{flex:0 0 auto}
+#topbar .transport{flex:0 1 auto;min-width:0;justify-content:center;gap:4px;padding:4px 6px;background:#0b1218;border-color:#344652}
+#topbar .top-actions{flex:0 0 auto;margin-left:0}
+#topbar .display{min-width:72px}
+#views{background:var(--ws-bg);min-height:0}
+.view{position:absolute;inset:0;display:none;min-width:0;min-height:0;padding:0!important;overflow:hidden;background:var(--ws-bg);color:var(--ws-text)}
+.view.active{display:flex;flex-direction:column;isolation:isolate}
+.view:not(.active){pointer-events:none}
+.view.active>*{min-width:0}
+#bottomnav{z-index:30;display:flex;align-items:stretch;justify-content:space-around;gap:5px;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(10,16,22,.97);border-top:1px solid #2a3a46;box-shadow:0 -8px 22px #0004;backdrop-filter:blur(18px)}
+#bottomnav>.nav-btn{flex:1 1 0;min-width:0;max-width:180px;min-height:48px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid transparent;border-radius:10px;background:transparent;color:#899ba7}
+#bottomnav>.nav-btn .nav-icon{font-size:17px;line-height:1}
+#bottomnav>.nav-btn .nav-label{font-size:8px;font-weight:850;letter-spacing:.045em;white-space:nowrap}
+#bottomnav>.nav-btn.active{color:#8ce4dc;background:linear-gradient(180deg,#1c343b,#15282f);border-color:#38646a;box-shadow:inset 0 1px #ffffff12,0 3px 10px #0004}
+.workspace-more{display:flex;align-items:center;position:relative;flex:0 0 auto}
+.workspace-more>summary{list-style:none;display:grid;place-items:center;width:37px;height:42px;border:1px solid #344652;border-radius:10px;background:#17232d;color:#c5d2d9;font-weight:900;letter-spacing:1px}
+.workspace-more>summary::-webkit-details-marker{display:none}
+.workspace-more-menu{position:absolute;right:0;bottom:calc(100% + 9px);z-index:60;min-width:190px;padding:7px;display:grid;gap:4px;border:1px solid #394d5a;border-radius:13px;background:rgba(19,29,38,.98);box-shadow:0 16px 42px #0009;backdrop-filter:blur(18px)}
+.workspace-more-menu .nav-btn{min-height:42px;padding:9px 12px;text-align:left;border:0;border-radius:8px;background:transparent;color:#d4e0e6;font-size:12px;font-weight:750}
+.workspace-more-menu .nav-btn.active{background:#1b3a40;color:#91e5dc}
+/* Context-specific header and toolbar treatment */
+#view-playlist .playlist-toolbar{position:relative;z-index:5;min-height:52px;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 10px;background:#151f29;border-bottom:1px solid var(--ws-border);overflow:visible}
+#view-playlist .playlist-toolbar>.btn{min-width:38px;min-height:38px;border-radius:9px}
+#view-playlist .playlist-toolbar>.spacer{flex:1}
+#view-playlist .zoom-label{flex:0 0 auto;color:#a6b6c0}
+#view-playlist .zoom-label input{width:clamp(62px,13vw,110px)}
+.edit-tools-menu{position:relative;flex:0 0 auto}
+.edit-tools-menu>summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border:1px solid #3b505e;border-radius:9px;background:linear-gradient(#293a46,#1a2933);color:#e2edf1;font-size:10px;font-weight:900;letter-spacing:.08em;cursor:pointer}
+.edit-tools-menu>summary::-webkit-details-marker{display:none}
+.edit-tools-panel{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:min(330px,calc(100vw - 24px));padding:9px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border:1px solid #405462;border-radius:13px;background:rgba(18,28,37,.98);box-shadow:0 14px 36px #0009;backdrop-filter:blur(18px)}
+.edit-tools-panel .edit-iconbar{display:contents}
+.edit-tools-panel .compact-toggle{min-width:0;min-height:40px;border:1px solid #354956;border-radius:8px;background:#202e38;color:#dce7ec;font-size:15px}
+.edit-tools-panel .compact-toggle.danger{color:#ff9b9b}
+#view-playlist .playlist-body{position:relative;inset:auto;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(112px,170px) minmax(0,1fr);overflow:hidden}
+#view-playlist .track-headers,#view-playlist .timeline-scroll{min-height:0}
+#view-playlist .timeline-scroll{overscroll-behavior:contain}
+#view-playlist .toolbar-more{flex:0 0 auto}
+#view-playlist .toolbar-more-menu{z-index:40}
+/* Each workspace owns its canvas and scrolling. */
+#view-mixer .placeholder-panel{width:100%;height:100%;max-width:none;margin:0;padding:clamp(12px,2vw,24px);overflow:auto;background:transparent;color:var(--ws-text)}
+#view-mixer .placeholder-panel>h2{margin:0 0 6px;padding:0 0 10px;border-bottom:1px solid #334652;color:#edf4f6;font-size:clamp(18px,2.4vw,25px);letter-spacing:.14em}
+#view-mixer .placeholder-panel>.muted{margin:0;max-width:780px;color:var(--ws-muted);font-size:11px;line-height:1.5}
+#view-mixer .mixer-strips{min-height:0;padding:16px 4px 28px}
+#view-pianoroll .creative-view{width:100%;height:100%;max-width:none;margin:0;padding:clamp(10px,2vw,22px);display:flex;flex-direction:column;gap:12px;overflow:auto}
+#view-pianoroll .creative-heading{flex:0 0 auto;margin:0;padding:0 0 12px;border-bottom:1px solid #30414d;color:#edf4f6;font-size:clamp(18px,2.3vw,25px);letter-spacing:.11em}
+#view-pianoroll .creative-instrument,#view-pianoroll .midi-editor-panel{min-width:0;padding:clamp(10px,1.5vw,16px);border:1px solid #2d414e;border-radius:14px;background:linear-gradient(145deg,#192733,#111b24);box-shadow:0 12px 28px #0003}
+#view-pianoroll .creative-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+#view-pianoroll .creative-toolbar .studio-select{min-width:130px;min-height:40px;background:#0d171f;border:1px solid #3b505d;border-radius:9px;color:#e5edf1}
+#view-pianoroll .creative-toolbar .btn,#view-pianoroll .creative-toolbar .compact-toggle{min-height:40px;min-width:40px;border:1px solid #3b505d;border-radius:9px;background:#22323d;color:#e6eef2}
+#view-pianoroll .piano-keyboard{height:clamp(145px,26vh,230px);min-height:140px;border-radius:9px;overflow:hidden}
+#view-pianoroll .midi-editor-panel{flex:1 0 auto;min-height:130px}
+#view-studio .recording-studio-host,#view-video .video-studio-host{width:100%;height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(10px,2vw,22px)}
+#view-studio .recording-studio-host>*{max-width:1500px;margin-inline:auto}
+#view-video{background:#090f15}
+#view-gear{overflow:auto}
+#view-gear>*{width:100%;max-width:1500px;margin-inline:auto}
+#view-samples,#view-drummachine,#view-musictool,#view-launchpad{overflow:auto}
+#view-samples .placeholder-panel,#view-drummachine .placeholder-panel{width:100%;max-width:none;min-height:100%;padding:clamp(14px,2vw,24px);background:transparent;color:var(--ws-text)}
+#view-samples .placeholder-panel h2,#view-drummachine .placeholder-panel h2{color:#edf4f6;border-color:#3e9f9e}
+/* Hide global branding and settings clutter while working; keep transport and Save. */
+body[data-active-view]:not([data-active-view="playlist"]) #topbar .brand,
+body[data-active-view]:not([data-active-view="playlist"]) #topbar #btn-one-hand,
+body[data-active-view]:not([data-active-view="playlist"]) #topbar #btn-menu,
+body[data-active-view]:not([data-active-view="playlist"]) #topbar #theme-picker{display:none!important}
+body[data-active-view]:not([data-active-view="playlist"]) #topbar{justify-content:center}
+body[data-active-view]:not([data-active-view="playlist"]) #topbar .transport{margin-inline:auto}
+body[data-active-view="video"] #topbar,body[data-active-view="video"] #bottomnav{display:none!important}
+body[data-active-view="video"] #app{--topbar-h:0px;--nav-h:0px}
+body[data-active-view="video"] #views,body[data-active-view="video"] #view-video{height:100dvh;min-height:100dvh}
+@media(max-width:680px){
+ #topbar{gap:5px;padding-inline:6px}
+ #topbar .brand-mascot{width:27px;height:27px}
+ #topbar .brand-title{font-size:13px}
+ #topbar .brand-sub{font-size:8px}
+ #topbar .transport{gap:2px;padding:3px}
+ #topbar .transport-btn{min-width:32px;min-height:32px;padding:3px 5px;font-size:13px}
+ #topbar .display{min-width:57px;padding:3px 5px;font-size:11px}
+ #topbar .display.small{min-width:42px;font-size:9px}
+ #topbar .top-actions .btn{min-width:32px;min-height:32px;padding:3px 6px}
+ #bottomnav{gap:2px;padding-inline:4px}
+ #bottomnav>.nav-btn{min-height:46px;gap:3px}
+ #bottomnav>.nav-btn .nav-icon{font-size:16px}
+ #bottomnav>.nav-btn .nav-label{font-size:7px;letter-spacing:.015em}
+ .workspace-more>summary{width:31px;height:39px;font-size:10px}
+ #view-playlist .playlist-toolbar{gap:5px;padding:6px}
+ #view-playlist .zoom-label{font-size:9px;gap:3px}
+ #view-playlist .zoom-label input{width:56px}
+ #view-playlist .playlist-body{grid-template-columns:105px minmax(0,1fr)}
+ .edit-tools-panel{left:0}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #app{grid-template-rows:42px minmax(0,1fr) 44px}
+ #topbar{min-height:42px}
+ #bottomnav{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+ #bottomnav>.nav-btn{min-height:38px;flex-direction:row;gap:5px}
+ #bottomnav>.nav-btn .nav-label{font-size:8px}
+ #view-pianoroll .creative-view{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.8fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:8px;gap:8px}
+ #view-pianoroll .creative-heading{grid-column:1/-1;padding-bottom:7px}
+ #view-pianoroll .creative-instrument,#view-pianoroll .midi-editor-panel{min-height:0;overflow:auto}
+ #view-pianoroll .piano-keyboard{height:clamp(115px,38vh,185px)}
+}
+@media(prefers-reduced-motion:reduce){.view.active{animation:none}.edit-tools-panel *{transition:none!important}}
