@@ -1427,3 +1427,15 @@ body::before{display:none}
  .vs-preview-wrap{aspect-ratio:16/9!important}
  .vs-camera-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+@media(max-width:560px){
+ #view-playlist .playlist-toolbar{display:grid;grid-template-columns:34px 34px minmax(60px,1fr) 34px;grid-template-rows:34px 36px;gap:4px;padding:4px 6px;height:80px;min-height:80px;overflow:hidden;box-sizing:border-box}
+ #view-playlist .playlist-toolbar>.spacer{display:none}
+ #view-playlist .playlist-toolbar>#btn-add-track{grid-column:1;grid-row:1;padding:0;min-width:32px}
+ #view-playlist .playlist-toolbar>#btn-add-audio-track{grid-column:2;grid-row:1;padding:0;min-width:32px}
+ #view-playlist .playlist-toolbar>.zoom-label{grid-column:3;grid-row:1;justify-self:end}
+ #view-playlist .playlist-toolbar>.toolbar-more{grid-column:4;grid-row:1}
+ #view-playlist .playlist-toolbar>.edit-iconbar{grid-column:1/-1;grid-row:2;width:100%;justify-content:space-between;box-sizing:border-box;overflow-x:auto;border:0;padding:0;gap:1px}
+ #view-playlist .edit-iconbar .compact-toggle{width:28px;min-width:28px;height:32px;min-height:32px;font-size:14px}
+ #view-playlist .playlist-body{top:80px}
+}
