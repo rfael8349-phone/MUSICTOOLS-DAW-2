@@ -206,6 +206,7 @@ export async function stopRecord() {
     name: 'Take',
   };
   targetTrack.clips.push(clip);
+  state.selectedClipId = clip.id;
   clearRecordArm();
   // Keep the just-recorded lane selected, but clear transient REC arming.
   state.selectedTrackId = targetTrack.id;
