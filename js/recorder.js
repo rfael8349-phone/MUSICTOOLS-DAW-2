@@ -59,8 +59,16 @@ export async function requestMic(deviceId = null) {
   return stream;
 }
 
-export function hasMic() { return !!stream; }
+export function hasMic() { return !!stream || nativePermissionGranted; }
 export function getStream() { return stream; }
+export async function listAudioInputs() {
+  if (hasNativeAudioBridge()) return (await listNativeAudioInputs()).map(input => ({
+    deviceId: input.id, label: input.name || 'Entrada de audio', kind: 'audioinput', native: true,
+    channels: input.channels || null, sampleRates: input.sampleRates || []
+  }));
+  if (!navigator.mediaDevices?.enumerateDevices) return [];
+  return (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'audioinput');
+}
 
 export async function startRecording({ monitor = true, inputGainDb = 0, inputDeviceId = null } = {}) {
   if (hasNativeAudioBridge()) {
