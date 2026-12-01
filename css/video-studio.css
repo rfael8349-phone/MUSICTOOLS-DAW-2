@@ -80,3 +80,23 @@
  #view-studio .vs-camera-settings .vs-field{font-size:9px}
  #view-studio .vs-camera-settings .vs-select{font-size:10px;padding:7px}
 }
+
+/* V8.1 camera panel reflows with the actual available landscape viewport. */
+@media(orientation:landscape) and (max-height:600px){
+ .video-studio{max-width:none;padding:7px;gap:7px}
+ .vs-layout{grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);gap:8px}
+ .vs-card{padding:8px}
+ .vs-preview-wrap{aspect-ratio:16/9}
+ .vs-camera-settings{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 7px}
+ .vs-camera-settings>summary,.vs-camera-settings>.vs-note,.vs-camera-toggles,.vs-camera-settings .vs-range-label{grid-column:1/-1}
+}
+@media(orientation:portrait) and (max-width:699px){
+ .video-studio{padding:8px;gap:8px}
+ .vs-layout{grid-template-columns:minmax(0,1fr)}
+ .vs-preview-wrap{aspect-ratio:16/9}
+ .vs-card{padding:10px}
+}
+@media(hover:none) and (pointer:coarse){
+ .vs-btn,.vs-primary,.vs-record,.vs-stop,.vs-select,.vs-file-label{min-height:44px}
+ .vs-check input{width:20px;height:20px}
+}
