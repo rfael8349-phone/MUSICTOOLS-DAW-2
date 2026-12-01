@@ -1,0 +1,21 @@
+/* MUSICTOOL V8.20 — correct mobile grid: the obsolete device-tools row has no HTML node. */
+#app{
+  grid-template-rows:calc(var(--topbar-h) + var(--safe-top, env(safe-area-inset-top,0px))) minmax(0,1fr) calc(var(--nav-h) + var(--safe-bottom, env(safe-area-inset-bottom,0px)))!important;
+}
+#topbar{grid-row:1!important}
+#views{grid-row:2!important;min-height:0!important;min-width:0!important;height:auto!important}
+#bottomnav{grid-row:3!important}
+#notch-led-strip{pointer-events:none!important}
+@media(max-width:699px) and (orientation:portrait){
+  #app{grid-template-rows:calc(var(--topbar-h) + var(--mt-safe-top, var(--safe-top,0px))) minmax(0,1fr) calc(var(--nav-h) + var(--mt-safe-bottom, var(--safe-bottom,0px)))!important}
+}
+@media(max-width:699px) and (orientation:landscape){
+  #app{grid-template-rows:calc(var(--topbar-h) + var(--mt-safe-top, var(--safe-top,0px))) minmax(0,1fr) calc(var(--nav-h) + var(--mt-safe-bottom, var(--safe-bottom,0px)))!important}
+}
+body[data-active-view="video"] #app{
+  grid-template-rows:0 minmax(0,1fr) 0!important;
+}
+body[data-active-view="video"] #topbar,
+body[data-active-view="video"] #bottomnav{display:none!important}
+body[data-active-view="video"] #views,
+body[data-active-view="video"] #view-video{grid-row:2!important;height:100%!important;min-height:0!important}
