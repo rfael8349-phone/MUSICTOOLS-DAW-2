@@ -130,22 +130,98 @@ export function openChannelEditor(trackId) {
 }
 
 export function renderMixer() {
-  const host=$('mixer-strips'); if(!host)return; host.replaceChildren(); if(meterTimer)clearInterval(meterTimer);
-  const master=el('section','mixer-strip master-strip'); master.append(el('strong','','MASTER'));
-  master.append(slider('Master',0,150,1,(state.masterVolume??.9)*100,v=>{import('./audio-engine.js').then(m=>m.setMasterVolume(v/100));},'%'));
-  host.append(master);
+  const host=$('mixer-strips'); if(!host)return;
+  if(meterTimer)clearInterval(meterTimer);
+  host.replaceChildren();
+
+  const makeKnob=(label,value,unit='')=>{
+    const button=el('button','console-knob');
+    button.type='button';
+    button.setAttribute('aria-label',label+' '+value+unit+' · abrir controles');
+    const dial=el('span','console-knob-dial');
+    const pointer=el('i','');
+    dial.append(pointer);
+    const name=el('span','console-knob-name',label);
+    const readout=el('output','console-knob-value',value+unit);
+    button.append(dial,name,readout);
+    return button;
+  };
+  const addRange=(box,label,min,max,step,value,unit,apply)=>{
+    const control=slider(label,min,max,step,value,v=>{apply(v);});
+    const input=control.querySelector('input');
+    input.addEventListener('change',()=>saveProject().catch(console.error));
+    box.append(control);
+    return input;
+  };
+  const makePanel=(track,strip)=>{
+    const panel=el('section','console-expanded');
+    panel.setAttribute('aria-label','Controles del canal '+track.name);
+    const panelHead=el('div','console-expanded-head');
+    const panelTitle=el('strong','','CHANNEL PROCESSING');
+    const collapse=el('button','console-collapse','⌃');
+    collapse.type='button';collapse.title='Plegar canal';collapse.setAttribute('aria-label','Plegar canal');
+    collapse.onclick=()=>{strip.classList.remove('expanded');panel.classList.remove('visible');setTimeout(()=>panel.remove(),220);};
+    panelHead.append(panelTitle,collapse);panel.append(panelHead);
+    const sections=el('div','console-processing-grid');
+    const input=el('section','console-module');input.append(el('h4','','INPUT / MIX'));
+    addRange(input,'GAIN',-12,12,.5,track.inputGainDb??0,' dB',v=>{track.inputGainDb=v;updateChannel(track);});
+    addRange(input,'LEVEL',0,150,1,(track.volume??1)*100,'%',v=>{track.volume=v/100;updateChannel(track);});
+    addRange(input,'PAN',-1,1,.01,track.pan??0,'',v=>{track.pan=v;updateChannel(track);});
+    const eq=el('section','console-module');eq.append(el('h4','','5-BAND EQUALIZER'));
+    const bands=[['low','LOW · 80 Hz'],['lowMid','LOW MID · 250 Hz'],['mid','MID · 1 kHz'],['highMid','HIGH MID · 4 kHz'],['high','AIR · 10 kHz']];
+    bands.forEach(([key,label])=>addRange(eq,label,-18,18,.5,track.eq[key]??0,' dB',v=>{track.eq[key]=v;updateChannel(track);}));
+    const dynamics=el('section','console-module');dynamics.append(el('h4','','DYNAMICS'));
+    const toggle=el('label','console-effect-toggle');
+    const enabled=el('input','');enabled.type='checkbox';enabled.checked=!!track.compressor.enabled;
+    enabled.addEventListener('change',()=>{track.compressor.enabled=enabled.checked;updateChannel(track);saveProject().catch(console.error);});
+    toggle.append(enabled,el('span','','COMPRESSOR'));dynamics.append(toggle);
+    addRange(dynamics,'THRESHOLD',-48,0,1,track.compressor.threshold??-18,' dB',v=>{track.compressor.threshold=v;updateChannel(track);});
+    addRange(dynamics,'RATIO',1,12,.5,track.compressor.ratio??3,':1',v=>{track.compressor.ratio=v;updateChannel(track);});
+    const fxBox=el('section','console-module');fxBox.append(el('h4','','EFFECTS CHAIN'));
+    const effectTypes=[['overdrive','OVERDRIVE'],['distortion','DISTORTION'],['amp-cab','AMP / CAB'],['delay','DELAY'],['reverb','REVERB'],['chorus','CHORUS']];
+    effectTypes.forEach(([type,label])=>{
+      let fx=track.effects.find(item=>item.type===type);
+      const row=el('label','console-effect-toggle');
+      const check=el('input','');check.type='checkbox';check.checked=!!(fx&&fx.enabled);
+      const mix=el('input','console-effect-mix');mix.type='range';mix.min='0';mix.max='1';mix.step='.05';mix.value=fx?.mix??.35;mix.disabled=!check.checked;
+      check.addEventListener('change',()=>{if(!fx){fx={type,enabled:false,mix:.35};track.effects.push(fx);}fx.enabled=check.checked;mix.disabled=!check.checked;updateChannel(track);saveProject().catch(console.error);});
+      mix.addEventListener('input',()=>{if(!fx){fx={type,enabled:true,mix:.35};track.effects.push(fx);}fx.enabled=true;fx.mix=Number(mix.value);check.checked=true;updateChannel(track);});
+      mix.addEventListener('change',()=>saveProject().catch(console.error));
+      row.append(check,el('span','',label),mix);fxBox.append(row);
+    });
+    sections.append(input,eq,dynamics,fxBox);panel.append(sections);
+    return panel;
+  };
+
+  const master=el('section','mixer-strip master-strip console-master');
+  master.append(el('strong','','MASTER'));
+  const masterLevel=slider('OUTPUT',0,150,1,(state.masterVolume??.9)*100,v=>{import('./audio-engine.js').then(m=>m.setMasterVolume(v/100));},'%');
+  master.append(masterLevel);host.append(master);
+
   for(const track of state.tracks) {
-    ensureChannelSettings(track); updateChannel(track);
-    const strip=el('section','mixer-strip v6-mixer-strip'); strip.dataset.trackId=track.id;
+    ensureChannelSettings(track);updateChannel(track);
+    const strip=el('section','mixer-strip v6-mixer-strip console-channel');
+    strip.dataset.trackId=track.id;
+    const top=el('div','console-channel-top');
     const name=el('strong','mixer-track-name',track.name);
-    const meter=el('div','mixer-meter'); const fill=el('i','');meter.append(fill);
-    const vol=slider('LEVEL',0,150,1,(track.volume??1)*100,v=>{track.volume=v/100;updateChannel(track);},'%');
-    const pan=slider('PAN',-1,1,.01,track.pan,v=>{track.pan=v;updateChannel(track);});
-    const open=el('button','btn accent','CHANNEL STUDIO');open.type='button';open.onclick=()=>openChannelEditor(track.id);
-    strip.append(name,meter,vol,pan,open);host.append(strip);
+    const meter=el('div','mixer-meter');const fill=el('i','');meter.append(fill);
+    top.append(name,meter);
+    const quick=el('div','console-quick-knobs');
+    const gain=makeKnob('GAIN',(track.inputGainDb??0).toFixed(1),' dB');
+    const pan=makeKnob('PAN',Math.round((track.pan??0)*100)+'','');
+    const level=makeKnob('LEVEL',Math.round((track.volume??1)*100),'%');
+    [gain,pan,level].forEach(button=>button.addEventListener('click',()=>{
+      const existing=strip.querySelector('.console-expanded');
+      if(existing){strip.classList.remove('expanded');existing.classList.remove('visible');setTimeout(()=>existing.remove(),220);}
+      else {strip.classList.add('expanded');const panel=makePanel(track,strip);strip.append(panel);requestAnimationFrame(()=>panel.classList.add('visible'));}
+    }));
+    quick.append(gain,pan,level);
+    const open=el('button','console-open-channel','OPEN CHANNEL  ▾');open.type='button';
+    open.onclick=()=>{const existing=strip.querySelector('.console-expanded');if(existing){strip.classList.remove('expanded');existing.classList.remove('visible');setTimeout(()=>existing.remove(),220);}else{strip.classList.add('expanded');const panel=makePanel(track,strip);strip.append(panel);requestAnimationFrame(()=>panel.classList.add('visible'));}};
+    strip.append(top,quick,open);host.append(strip);
   }
   meterTimer=setInterval(()=>{
-    host.querySelectorAll('.v6-mixer-strip').forEach(strip=>{
+    host.querySelectorAll('.console-channel').forEach(strip=>{
       const level=getChannelLevel(strip.dataset.trackId);
       const fill=strip.querySelector('.mixer-meter i');
       if(fill)fill.style.width=(level*100).toFixed(1)+'%';
