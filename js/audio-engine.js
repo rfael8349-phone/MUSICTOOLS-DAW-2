@@ -10,7 +10,7 @@ export function getContext(){
 export async function resume(){const c=getContext();if(c.state==='suspended')await c.resume();return c.state;}
 export function setMasterVolume(value){state.masterVolume=Math.max(0,Math.min(1.5,Number(value)||0));getContext();master.gain.setTargetAtTime(state.masterVolume,ctx.currentTime,.015);}
 export function getMasterGain(){getContext();return master;}
-export function getMasterLevel(){getContext();const data=new Uint8Array(masterAnalyser.fftSize);masterAnalyser.getByteTimeDomainData(data);let sum=0;for(const value of data){const sample=(value-128)/128;sum+=sample*sample;}return Math.min(1,Math.sqrt(sum/data.length)*3.6);}
+export function getMasterLevel(){getContext();const data=new Uint8Array(masterAnalyser.fftSize);masterAnalyser.getByteTimeDomainData(data);let sum=0;for(const value of data){const sample=(value-128)/128;sum+=sample*sample;}return Math.min(1,Math.sqrt(sum/data.length)*3.6);}\nexport function getMasterPeakDb(){getContext();const data=new Float32Array(masterAnalyser.fftSize);masterAnalyser.getFloatTimeDomainData(data);let peak=0;for(const sample of data)peak=Math.max(peak,Math.abs(sample));return peak>0?20*Math.log10(peak):-60;}
 function makeChannel(trackId){
  const input=ctx.createGain(),filters=[80,250,1000,4000,10000].map((freq)=>{const f=ctx.createBiquadFilter();f.type='peaking';f.frequency.value=freq;f.Q.value=.85;return f;});
  const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=18;compressor.ratio.value=3;compressor.attack.value=.008;compressor.release.value=.18;
