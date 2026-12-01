@@ -1,0 +1,96 @@
+/* MUSICTOOL V8.6 — focused workspaces, not a crowded all-in-one dashboard. */
+:root{--workspace-ink:#17212b;--workspace-line:rgba(125,151,171,.24)}
+#topbar{
+  background:linear-gradient(180deg,rgba(249,252,255,.97),rgba(231,239,247,.94));
+  border-bottom:1px solid var(--workspace-line);
+  box-shadow:0 3px 18px rgba(22,39,55,.07);
+}
+#views{min-height:0}
+.view{padding:clamp(10px,1.5vw,20px)}
+.view.active{animation:workspace-enter .18s ease-out}
+@keyframes workspace-enter{from{opacity:.82;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+#bottomnav{
+  display:flex;align-items:stretch;justify-content:center;gap:7px;
+  padding:7px max(10px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:rgba(242,247,252,.97);border-top:1px solid #cbd7e2;
+  box-shadow:0 -5px 22px rgba(20,40,58,.07);backdrop-filter:blur(18px);
+}
+#bottomnav>.nav-btn{
+  flex:1 1 0;max-width:180px;min-width:0;min-height:52px;padding:7px 8px;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;
+  border:1px solid transparent;border-radius:12px;background:transparent;color:#586b7c;
+  transition:background .16s,border-color .16s,color .16s,transform .16s;
+}
+#bottomnav>.nav-btn .nav-icon{font-size:19px;line-height:1}
+#bottomnav>.nav-btn .nav-label{font-size:10px;font-weight:850;letter-spacing:.075em;white-space:nowrap}
+#bottomnav>.nav-btn.active{
+  color:#155f80;background:linear-gradient(180deg,#e1f3fb,#d2eaf5);
+  border-color:#a9d2e4;box-shadow:inset 0 1px #ffffff,0 3px 9px #397b991c;
+}
+#bottomnav>.nav-btn:active{transform:translateY(1px)}
+.workspace-more{position:relative;display:flex;align-items:center}
+.workspace-more>summary{
+  list-style:none;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;
+  color:#526779;background:#e6edf3;border:1px solid #cbd7e2;font-weight:900;letter-spacing:2px;cursor:pointer;
+}
+.workspace-more>summary::-webkit-details-marker{display:none}
+.workspace-more-menu{
+  position:absolute;right:0;bottom:calc(100% + 10px);z-index:50;min-width:190px;padding:7px;
+  display:grid;gap:4px;border:1px solid #cbd7e2;border-radius:14px;
+  background:rgba(248,251,254,.98);box-shadow:0 14px 40px #172b3b30;backdrop-filter:blur(20px);
+}
+.workspace-more-menu .nav-btn{
+  min-height:42px;padding:9px 12px;text-align:left;border:0;border-radius:9px;
+  color:#31495c;background:transparent;font-size:12px;font-weight:750;
+}
+.workspace-more-menu .nav-btn:hover,.workspace-more-menu .nav-btn.active{background:#e2f0f7;color:#145d7d}
+#view-playlist,#view-mixer,#view-pianoroll,#view-studio,#view-gear,#view-samples,#view-drummachine,#view-musictool,#view-launchpad{
+  min-height:0;overflow:auto;overscroll-behavior:contain;
+}
+#view-pianoroll .creative-view{width:100%;max-width:1500px;margin:0 auto}
+#view-pianoroll .creative-heading{
+  margin:2px 0 15px;padding:0 0 12px;border-bottom:1px solid var(--workspace-line);
+  font-size:clamp(17px,2vw,24px);letter-spacing:.045em;
+}
+#view-video{padding:0!important;overflow:auto;background:#0b1118;color:#edf3f7}
+#view-video .video-studio-host{width:100%;min-height:100%;padding:clamp(10px,2vw,24px)}
+#view-video .video-studio{max-width:1500px;padding:0;margin:0 auto;gap:16px}
+#view-video .video-studio-head{padding:8px 0 12px;border-bottom:1px solid #ffffff1c}
+#view-video .video-studio-head h2{font-size:clamp(22px,3vw,34px);letter-spacing:.07em;color:#f2f6f8}
+#view-video .video-studio-head p{color:#9eafbc}
+#view-video .vs-card{background:linear-gradient(150deg,#1c2832,#111a22);border-color:#3b4b58;box-shadow:0 12px 30px #0005;color:#e8eff4}
+#view-video .vs-card h3{color:#b9e5e8}
+#view-video .vs-status{background:#14232b;border-color:#36515d;color:#a8c3ce}
+#view-video .vs-select{background:#111c25;border-color:#40515e;color:#edf4f7}
+#view-video .vs-note{background:#14212a;color:#a9bac5}
+#view-video .vs-device-manager{border-color:#3b4b58}
+#view-video .vs-btn{background:linear-gradient(#344653,#1c2a34);border-color:#536b7b;color:#f0f5f8}
+#view-video .vs-primary,#view-video .vs-record{background:linear-gradient(135deg,#167f9d,#17647c);border-color:#3ba5b9}
+#view-video .vs-track{background:#14212a;border-color:#3b4b58;color:#e8eff4}
+#view-video .vs-track.active{border-color:#57bdc8;background:#18333c}
+#view-video .vs-range-label{color:#b4c3cd}
+#view-video .vs-range-label output{color:#eaf5f7}
+#view-video .vs-preview-wrap{border:1px solid #425563}
+#view-video .vs-file-label{border-color:#4c7180;color:#78d5d8;background:#14232c}
+#view-video .vs-separator{background:#3b4b58}
+body:has(#view-video.active) #topbar,
+body:has(#view-video.active) #bottomnav{display:none!important}
+body:has(#view-video.active) #app{--topbar-h:0px;--nav-h:0px}
+body:has(#view-video.active) #views{height:100dvh;min-height:100dvh}
+body:has(#view-video.active) #view-video{height:100dvh;padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}
+@media(max-width:680px){
+ #bottomnav{gap:3px;padding-inline:5px}
+ #bottomnav>.nav-btn{min-height:48px;flex-direction:column;gap:3px;padding:5px 3px;border-radius:9px}
+ #bottomnav>.nav-btn .nav-icon{font-size:17px}
+ #bottomnav>.nav-btn .nav-label{font-size:8px;letter-spacing:.025em}
+ .workspace-more>summary{width:34px;height:40px}
+ #view-video .vs-layout{grid-template-columns:1fr}
+ #view-video .video-studio-head{padding-top:4px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #bottomnav>.nav-btn{min-height:42px;flex-direction:row}
+ #bottomnav>.nav-btn .nav-label{font-size:8px}
+ #view-video .vs-layout{grid-template-columns:minmax(0,1.15fr) minmax(270px,.85fr)}
+ #view-video .vs-preview-wrap{aspect-ratio:16/9}
+}
+@media(prefers-reduced-motion:reduce){.view.active{animation:none}}
