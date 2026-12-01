@@ -15,6 +15,7 @@ let octave = 4;
 let rootNote = 0;
 let scaleName = 'chromatic';
 let meterTimer = null;
+let expandedChannelId = null;
 const held = new Map();
 const keyNotes = { a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,';':16 };
 
@@ -153,6 +154,24 @@ export function renderMixer() {
     box.append(control);
     return input;
   };
+  const closeExpandedChannels=(exceptId=null)=>{
+    host.querySelectorAll('.console-channel.expanded').forEach(item=>{
+      if(exceptId && item.dataset.trackId===exceptId)return;
+      item.classList.remove('expanded');
+      const panel=item.querySelector('.console-expanded');
+      if(panel){panel.classList.remove('visible');setTimeout(()=>panel.remove(),230);}
+    });
+    if(!exceptId)expandedChannelId=null;
+  };
+  const toggleChannel=(track,strip)=>{
+    if(expandedChannelId===track.id){closeExpandedChannels();return;}
+    closeExpandedChannels(track.id);
+    expandedChannelId=track.id;
+    strip.classList.add('expanded');
+    const panel=makePanel(track,strip);
+    strip.append(panel);
+    requestAnimationFrame(()=>panel.classList.add('visible'));
+  };
   const makePanel=(track,strip)=>{
     const panel=el('section','console-expanded');
     panel.setAttribute('aria-label','Controles del canal '+track.name);
@@ -160,7 +179,7 @@ export function renderMixer() {
     const panelTitle=el('strong','','CHANNEL PROCESSING');
     const collapse=el('button','console-collapse','⌃');
     collapse.type='button';collapse.title='Plegar canal';collapse.setAttribute('aria-label','Plegar canal');
-    collapse.onclick=()=>{strip.classList.remove('expanded');panel.classList.remove('visible');setTimeout(()=>panel.remove(),220);};
+    collapse.onclick=()=>{expandedChannelId=null;strip.classList.remove('expanded');panel.classList.remove('visible');setTimeout(()=>panel.remove(),230);};
     panelHead.append(panelTitle,collapse);panel.append(panelHead);
     const sections=el('div','console-processing-grid');
     const input=el('section','console-module');input.append(el('h4','','INPUT / MIX'));
@@ -210,14 +229,10 @@ export function renderMixer() {
     const gain=makeKnob('GAIN',(track.inputGainDb??0).toFixed(1),' dB');
     const pan=makeKnob('PAN',Math.round((track.pan??0)*100)+'','');
     const level=makeKnob('LEVEL',Math.round((track.volume??1)*100),'%');
-    [gain,pan,level].forEach(button=>button.addEventListener('click',()=>{
-      const existing=strip.querySelector('.console-expanded');
-      if(existing){strip.classList.remove('expanded');existing.classList.remove('visible');setTimeout(()=>existing.remove(),220);}
-      else {strip.classList.add('expanded');const panel=makePanel(track,strip);strip.append(panel);requestAnimationFrame(()=>panel.classList.add('visible'));}
-    }));
+    [gain,pan,level].forEach(button=>button.addEventListener('click',()=>toggleChannel(track,strip)));
     quick.append(gain,pan,level);
     const open=el('button','console-open-channel','OPEN CHANNEL  ▾');open.type='button';
-    open.onclick=()=>{const existing=strip.querySelector('.console-expanded');if(existing){strip.classList.remove('expanded');existing.classList.remove('visible');setTimeout(()=>existing.remove(),220);}else{strip.classList.add('expanded');const panel=makePanel(track,strip);strip.append(panel);requestAnimationFrame(()=>panel.classList.add('visible'));}};
+    open.onclick=()=>toggleChannel(track,strip);
     strip.append(top,quick,open);host.append(strip);
   }
   meterTimer=setInterval(()=>{
