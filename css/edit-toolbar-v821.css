@@ -1,0 +1,46 @@
+/* MUSICTOOL V8.21 — keep the EDIT tools in a contained popover instead of expanding over the playlist toolbar. */
+@media(max-width:699px){
+  .playlist-toolbar{position:relative;overflow-x:auto;overflow-y:hidden}
+  .edit-tools-menu{position:static!important;flex:0 0 auto!important;min-width:0!important}
+  .edit-tools-menu>summary{position:relative;z-index:2;white-space:nowrap}
+  .edit-tools-menu[open]>.edit-tools-panel{
+    position:fixed!important;
+    z-index:8000!important;
+    top:calc(var(--topbar-h) + var(--mt-safe-top,0px) + var(--mt-toolbar-h) + 6px)!important;
+    left:8px!important;
+    right:8px!important;
+    width:auto!important;
+    max-width:none!important;
+    max-height:58px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    padding:7px!important;
+    border:1px solid var(--border-hi)!important;
+    border-radius:10px!important;
+    background:rgba(15,22,32,.98)!important;
+    box-shadow:0 10px 28px rgba(0,0,0,.55)!important;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  .edit-tools-menu[open] .edit-iconbar{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    width:max-content!important;
+    min-width:max-content!important;
+    gap:5px!important;
+  }
+  .edit-tools-menu[open] .edit-iconbar .compact-toggle{
+    flex:0 0 34px!important;
+    width:34px!important;
+    min-width:34px!important;
+    height:36px!important;
+    min-height:36px!important;
+  }
+}
+@media(max-width:699px) and (orientation:landscape){
+  .edit-tools-menu[open]>.edit-tools-panel{
+    top:calc(var(--topbar-h) + var(--mt-safe-top,0px) + var(--mt-toolbar-h) + 6px)!important;
+    max-height:54px!important;
+  }
+}
