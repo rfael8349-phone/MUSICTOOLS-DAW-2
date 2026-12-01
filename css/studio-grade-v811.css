@@ -1,0 +1,187 @@
+/* MUSICTOOL V8.11 — studio-grade visual identity.
+   A restrained graphite / brushed titanium / champagne-metal finish.
+   Original styling only; no third-party product likeness or assets. */
+:root{
+  --pro-bg:#0b0e11;--pro-bg2:#10151a;--pro-panel:#171d22;--pro-panel2:#1d252b;
+  --pro-line:#303a41;--pro-line-hi:#46535c;--pro-text:#edf0ee;--pro-muted:#89969d;
+  --pro-dim:#66747c;--pro-metal:#aab5b8;--pro-gold:#c6a878;--pro-gold-hi:#e2c99a;
+  --pro-green:#8bc9ad;--pro-red:#d87970;
+  --pro-shadow:0 16px 38px rgba(0,0,0,.32);
+  --pro-radius:9px;
+  color-scheme:dark;
+}
+html,body{background:var(--pro-bg);color:var(--pro-text)}
+body::before{opacity:.012}
+#app{background:linear-gradient(145deg,#11171c 0%,#090c0f 68%)}
+#topbar{
+  min-height:54px;padding:0 14px;gap:14px;
+  background:linear-gradient(180deg,#1b2329 0%,#12181d 100%);
+  border-bottom:1px solid #354149;box-shadow:0 5px 20px #0005;
+}
+#topbar .brand{gap:0;min-width:120px}
+#topbar .brand-mascot{display:none}
+#topbar .brand-title{
+  font-family:var(--font-ui);font-size:14px;font-weight:850;letter-spacing:.22em;
+  color:#e8e4da;text-shadow:none;
+}
+#topbar .brand-sub{margin-top:5px;color:#89969c;font-size:8px;letter-spacing:.18em;font-weight:700}
+#topbar .transport{
+  gap:5px;padding:5px 8px;border:1px solid #3a454c;border-radius:8px;
+  background:linear-gradient(180deg,#0b1014,#151c21);box-shadow:inset 0 1px #ffffff0b,0 4px 12px #0004;
+}
+#topbar .transport-btn{
+  min-width:33px;min-height:32px;border-radius:6px;border:1px solid #39464d;
+  background:linear-gradient(180deg,#303a40,#1b2429);color:#d8dfdf;font-size:13px;
+}
+#topbar .transport-btn.primary{color:var(--pro-green)}
+#topbar .transport-btn.danger{color:var(--pro-red)}
+#topbar .display{
+  min-width:78px;border:1px solid #344149;border-radius:5px;padding:5px 8px;
+  background:#080d10;color:#b9d8ca;text-shadow:none;font-size:12px;letter-spacing:.07em;
+}
+#topbar .display.small{min-width:48px;color:var(--pro-gold-hi);font-size:10px}
+#topbar .top-actions .btn{
+  border-radius:7px;border-color:#3a454c;background:linear-gradient(#303a40,#1b2429);color:#d7dfdf;
+}
+#topbar .top-actions #btn-save{color:var(--pro-gold-hi)}
+#views{background:var(--pro-bg)}
+.view{background:var(--pro-bg)!important;color:var(--pro-text)}
+/* Navigation: quiet instrument-like controls, no toy-like pills. */
+#bottomnav{
+  gap:4px;padding:5px max(10px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:linear-gradient(180deg,#151c21,#0c1115);border-top:1px solid #354149;
+  box-shadow:0 -8px 24px #0005;backdrop-filter:blur(20px);
+}
+#bottomnav>.nav-btn{
+  min-height:46px;max-width:170px;border:1px solid transparent;border-radius:7px;
+  color:#89969c;gap:3px;background:transparent;
+}
+#bottomnav>.nav-btn .nav-icon{font-size:15px;color:#aab4b7}
+#bottomnav>.nav-btn .nav-label{font-size:8px;letter-spacing:.14em;font-weight:800}
+#bottomnav>.nav-btn.active{
+  color:#f0e5d1;background:linear-gradient(180deg,#30302b,#202521);
+  border-color:#6a5b43;box-shadow:inset 0 1px #ffffff18,0 2px 8px #0005;
+}
+#bottomnav>.nav-btn.active .nav-icon{color:var(--pro-gold-hi)}
+.workspace-more>summary{
+  border:1px solid #39454c;border-radius:7px;background:linear-gradient(#283238,#171f24);color:#cbd2d1;
+}
+.workspace-more-menu{
+  border:1px solid #46535a;border-radius:9px;background:rgba(17,23,27,.98);box-shadow:var(--pro-shadow);
+}
+.workspace-more-menu .nav-btn{color:#d8dfdf}
+.workspace-more-menu .nav-btn.active{background:#302d25;color:var(--pro-gold-hi)}
+/* Arrangement: quiet editing rail and a proper control-room canvas. */
+#view-playlist{background:linear-gradient(180deg,#11171c,#0b0f12)!important}
+#view-playlist .playlist-toolbar{
+  min-height:54px;padding:7px 12px;gap:8px;
+  background:linear-gradient(180deg,#20292f,#171f24);
+  border-bottom:1px solid #3b474e;box-shadow:0 4px 14px #0003;
+}
+#view-playlist .playlist-toolbar>.btn,
+#view-playlist .compact-toggle{
+  min-width:37px;min-height:37px;border:1px solid #46535a;border-radius:7px;
+  background:linear-gradient(180deg,#364148,#222b30);color:#e1e5e2;
+  box-shadow:inset 0 1px #ffffff18,0 2px 4px #0004;
+}
+#view-playlist .playlist-toolbar>.btn.accent{
+  background:linear-gradient(180deg,#b99a69,#806a48);border-color:#d0b482;color:#15130f;
+}
+#view-playlist .zoom-label{color:#a7b0b1;font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+#view-playlist .zoom-label input{accent-color:var(--pro-gold)}
+.edit-tools-menu>summary{
+  min-height:37px;border:1px solid #59645f;border-radius:7px;
+  background:linear-gradient(180deg,#343c3d,#222a2b);color:#e8e4da;
+  font-size:9px;letter-spacing:.15em;
+}
+.edit-tools-panel,.toolbar-more-menu{
+  border:1px solid #4a575d;border-radius:9px;background:rgba(18,25,29,.98);box-shadow:var(--pro-shadow);
+}
+.edit-tools-panel .compact-toggle{
+  background:linear-gradient(#303b41,#20292e);border-color:#46535a;border-radius:6px;color:#e0e5e3;
+}
+#view-playlist .playlist-body{background:#0d1216}
+#view-playlist .track-headers{background:#151c21;border-right:1px solid #364149}
+#view-playlist .track-ruler-spacer{background:linear-gradient(#273139,#1b242a);border-color:#3b474e}
+#view-playlist .track-header{border-bottom:1px solid #2b353b}
+#view-playlist .track-header.selected{background:#242d31;box-shadow:inset 3px 0 #c6a878}
+#view-playlist .track-name{color:#e2e6e3;font-weight:650;letter-spacing:.015em}
+#view-playlist .track-controls .track-toggle{background:#0e1418;border-color:#39454b;color:#aeb8b8;border-radius:4px}
+#view-playlist .timeline-scroll{background:#0b1014}
+#view-playlist .ruler{background:#182127;border-color:#364149;color:#a9b5b6}
+#view-playlist .timeline{background-color:#0d1317}
+#view-playlist .playhead{background:#d7b77e;box-shadow:0 0 8px #d7b77e77}
+/* Mixer: premium desk finish, metal channel strips and deliberate contrast. */
+#view-mixer{
+  background:radial-gradient(ellipse at 50% -24%,#354149 0,transparent 58%),linear-gradient(180deg,#151c21,#090d10)!important;
+}
+#view-mixer .placeholder-panel{padding:clamp(13px,2vw,24px)}
+#view-mixer .placeholder-panel>h2{
+  padding-bottom:10px;margin-bottom:7px;border-bottom:1px solid #455158;
+  color:#f0eee7;font-size:clamp(17px,2vw,22px);letter-spacing:.19em;font-weight:850;
+}
+#view-mixer .placeholder-panel>.muted{color:#99a5a7;font-size:10px;letter-spacing:.025em}
+#view-mixer .mixer-strips{gap:10px;padding:18px 4px 30px}
+#view-mixer .console-channel,#view-mixer .console-master{
+  border:1px solid #667178;border-radius:7px;
+  background:linear-gradient(135deg,#ffffff12,transparent 25%),linear-gradient(180deg,#454f54 0%,#262f34 28%,#141b20 100%);
+  box-shadow:inset 0 1px #ffffff35,inset 0 -2px 6px #000b,0 12px 24px #0008;
+}
+#view-mixer .console-channel-top{border-color:#677278}
+#view-mixer .mixer-track-name{font-size:10px;letter-spacing:.12em}
+#view-mixer .console-knob{border-color:#59666c;border-radius:6px;background:linear-gradient(145deg,#3b4549,#171e22 72%);box-shadow:inset 0 1px #ffffff24,inset 0 -2px 4px #000a,0 3px 7px #0007}
+#view-mixer .console-knob-dial{border-color:#929b9d;background:radial-gradient(circle at 34% 26%,#a1a7a5 0,#505a5e 25%,#20282c 68%,#0b1013 100%)}
+#view-mixer .console-knob-dial i{background:#e2c99a;box-shadow:0 0 5px #c6a87888}
+#view-mixer .console-knob-name{color:#b6c0bf;font-size:8px;letter-spacing:.13em}
+#view-mixer .console-knob-value{color:#e1c89b}
+#view-mixer .console-open-channel{border-color:#66737a;border-radius:5px;background:linear-gradient(#47545a,#252f34);color:#e6e9e5}
+#view-mixer .console-expanded{background:linear-gradient(145deg,#2b3539,#131a1e);border-radius:7px}
+#view-mixer .console-expanded-head{color:#e2c99a;border-color:#59666b}
+#view-mixer .console-module{border-color:#46545a;border-radius:6px;background:linear-gradient(155deg,#303a3e,#192126)}
+#view-mixer .console-module h4{color:#e0c493;border-color:#46545a}
+#view-mixer .console-module input[type=range],#view-mixer .console-effect-mix{accent-color:#c6a878}
+/* Composer and recording: dark instrument desk with refined material surfaces. */
+#view-pianoroll{background:linear-gradient(180deg,#141c21,#0b1014)!important}
+#view-pianoroll .creative-heading{color:#f0eee8;letter-spacing:.15em}
+#view-pianoroll .creative-instrument,#view-pianoroll .midi-editor-panel{
+  border:1px solid #3c494f;border-radius:9px;
+  background:linear-gradient(145deg,#202a2f,#131b20);box-shadow:0 12px 28px #0005,inset 0 1px #ffffff0b;
+}
+#view-pianoroll .creative-toolbar .studio-select{border-color:#46545a;background:#0d1418;color:#e7ebe7}
+#view-pianoroll .creative-toolbar .btn,#view-pianoroll .creative-toolbar .compact-toggle{border-color:#4c595f;background:linear-gradient(#3a4549,#222c31);color:#e6e8e2}
+#view-pianoroll .piano-keyboard{border-color:#080c0f;box-shadow:0 8px 18px #0007}
+#view-pianoroll .midi-note-bar{background:linear-gradient(90deg,#9c8155,#dfc18d);box-shadow:0 0 8px #c6a87844}
+#view-studio{background:linear-gradient(180deg,#141c21,#0b1014)!important}
+#view-studio .recording-studio-host{scrollbar-color:#58656a #11181c}
+#view-video{background:#080d10!important}
+#view-gear{background:linear-gradient(180deg,#141c21,#0b1014)!important}
+#view-gear>*{padding-inline:clamp(10px,2vw,20px)}
+/* Consistent focus, touch affordances and quiet scrollbars. */
+button,summary,select,input{accent-color:var(--pro-gold)}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #d6bd91;outline-offset:2px}
+#views *{scrollbar-color:#4b585e #11181c;scrollbar-width:thin}
+@media(max-width:680px){
+ #topbar{min-height:48px;padding-inline:7px;gap:5px}
+ #topbar .brand{min-width:75px}
+ #topbar .brand-title{font-size:11px;letter-spacing:.16em}
+ #topbar .brand-sub{font-size:7px}
+ #topbar .transport{gap:2px;padding:3px}
+ #topbar .transport-btn{min-width:29px;min-height:30px;padding:3px 4px;font-size:12px}
+ #topbar .display{min-width:58px;padding:4px;font-size:10px}
+ #topbar .display.small{min-width:38px;font-size:8px}
+ #topbar .top-actions .btn{min-width:30px;min-height:30px;padding:3px 5px}
+ #bottomnav{gap:1px;padding-inline:3px}
+ #bottomnav>.nav-btn{min-height:43px;gap:2px}
+ #bottomnav>.nav-btn .nav-label{font-size:6.5px;letter-spacing:.08em}
+ #view-playlist .playlist-toolbar{min-height:48px;padding:5px 6px;gap:5px}
+ #view-playlist .playlist-toolbar>.btn,#view-playlist .compact-toggle,#view-playlist .edit-tools-menu>summary{min-height:34px;min-width:34px}
+ #view-playlist .zoom-label{font-size:8px;letter-spacing:.08em}
+ #view-playlist .zoom-label input{width:48px}
+ #view-playlist .playlist-body{grid-template-columns:100px minmax(0,1fr)}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #topbar{min-height:40px}
+ #bottomnav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+ #bottomnav>.nav-btn{min-height:35px}
+}
+@media(prefers-reduced-motion:reduce){#app *{transition:none!important;animation:none!important}}
