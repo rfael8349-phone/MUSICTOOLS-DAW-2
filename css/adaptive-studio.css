@@ -92,3 +92,36 @@ body[data-workspace="desktop"] .transport-btn{min-width:42px;min-height:38px}
   #device-tools{min-height:30px;padding-block:2px}
 }
 @media(prefers-reduced-motion:reduce){#view-launchpad .launchpad-pad.hit{transform:none}}
+
+
+/* V7.8.1 — fixed, calm workspace; independent UI and timeline sizing. */
+:root{--workspace-scale:1;--track-panel-width:170px;--workspace-gap:calc(8px * var(--workspace-scale))}
+html,body{overscroll-behavior:none;scroll-behavior:auto}
+body{overflow:hidden;touch-action:pan-x pan-y}
+#app,#views,.view{min-width:0;min-height:0;overscroll-behavior:contain}
+.view.active{animation:none!important;transform:none!important}
+.btn:active,.nav-btn:active{transform:none!important}
+#device-tools{min-height:38px;max-height:42px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
+#layout-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto;padding-left:8px;border-left:1px solid var(--border);white-space:nowrap}
+#layout-controls label{font-size:9px;letter-spacing:.04em;color:var(--text-dim)}
+#layout-controls input{width:72px;min-width:55px;accent-color:var(--cyan);touch-action:pan-x}
+#layout-controls output{font:10px var(--font-mono);color:var(--cyan);min-width:38px}
+#layout-controls .layout-divider{height:20px;width:1px;background:var(--border);margin:0 3px}
+#views{font-size:calc(14px * var(--workspace-scale))}
+.playlist-body{grid-template-columns:var(--track-panel-width) minmax(0,1fr)!important}
+.track-header,.track-lane{height:calc(56px * var(--workspace-scale))}
+.track-header{padding-inline:calc(8px * var(--workspace-scale));gap:calc(6px * var(--workspace-scale))}
+.track-name{font-size:calc(12px * var(--workspace-scale))}
+.track-toggle{font-size:calc(9px * var(--workspace-scale))}
+.playlist-toolbar{overflow-x:auto;overscroll-behavior-x:contain}
+.timeline-scroll{overscroll-behavior:contain;touch-action:pan-x pan-y}
+.timeline-scroll,.track-headers,.samples-panel,.placeholder-panel{scrollbar-gutter:stable}
+#bottomnav{overscroll-behavior:contain}
+@media(max-width:700px){
+ #device-tools{gap:5px;padding-inline:6px}
+ #device-tools .device-status{max-width:125px;overflow:hidden;text-overflow:ellipsis}
+ #layout-controls{gap:4px;padding-left:6px}
+ #layout-controls input{width:54px}
+ #layout-controls label{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.view.active{animation:none!important}}
