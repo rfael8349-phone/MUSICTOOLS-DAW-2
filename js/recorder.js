@@ -3,6 +3,7 @@
 // (WAV) plus a decoded AudioBuffer for the audio engine.
 
 import { getContext, decodeAudio } from './audio-engine.js';
+import { hasNativeAudioBridge, requestNativeAudioPermission, listNativeAudioInputs, startNativeAudioCapture, stopNativeAudioCapture } from './native-audio-bridge.js';
 
 let stream = null;
 let sourceNode = null;
@@ -17,11 +18,25 @@ let acceptingChunks = false;
 let workletStopResolver = null;
 let sampleRate = 48000;
 let activeDeviceId = null;
+let nativePermissionGranted = false;
+let nativeCaptureActive = false;
+let nativeInputGain = 1;
 
 const WORKLET_URL = new URL('./worklets/recorder-processor.js', import.meta.url);
 let workletReady = false;
 
 export async function requestMic(deviceId = null) {
+  if (hasNativeAudioBridge()) {
+    if (stream) { stream.getTracks().forEach(track => track.stop()); stream = null; }
+    if (nativePermissionGranted && (deviceId || null) === activeDeviceId) return { native: true };
+    const permission = await requestNativeAudioPermission();
+    if (permission === false || permission?.granted === false) throw new Error('Microphone permission denied');
+    const inputs = await listNativeAudioInputs();
+    if (deviceId && inputs.length && !inputs.some(input => input.id === deviceId)) throw new Error('Selected audio input is no longer available');
+    nativePermissionGranted = true;
+    activeDeviceId = deviceId || null;
+    return { native: true, inputs };
+  }
   if (stream && (deviceId || null) === activeDeviceId) return stream;
   if (stream && (deviceId || null) !== activeDeviceId) {
     stream.getTracks().forEach(track => track.stop());
@@ -44,10 +59,59 @@ export async function requestMic(deviceId = null) {
   return stream;
 }
 
-export function hasMic() { return !!stream; }
+export function hasMic() { return !!stream || nativePermissionGranted; }
 export function getStream() { return stream; }
+export async function listAudioInputs() {
+  if (hasNativeAudioBridge()) return (await listNativeAudioInputs()).map(input => ({
+    deviceId: input.id, label: input.name || 'Entrada de audio', kind: 'audioinput', native: true,
+    channels: input.channels || null, sampleRates: input.sampleRates || []
+  }));
+  if (!navigator.mediaDevices?.enumerateDevices) return [];
+  return (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'audioinput');
+}
 
 export async function startRecording({ monitor = true, inputGainDb = 0, inputDeviceId = null } = {}) {
+  if (hasNativeAudioBridge()) {
+    await requestMic(inputDeviceId);
+    chunks = [];
+    recording = true;
+    acceptingChunks = true;
+    nativeCaptureActive = true;
+    nativeInputGain = Math.pow(10, Math.max(-12, Math.min(12, Number(inputGainDb) || 0)) / 20);
+    try {
+      const result = await startNativeAudioCapture({
+        deviceId: inputDeviceId,
+        channels: 1,
+        sampleRate: 48000,
+        bufferFrames: 256,
+        onStateChange: state => {
+          const status = String(state?.state || state?.type || state || '').toLowerCase();
+          if (status.includes('disconnect') || status.includes('interrupt') || status.includes('error')) {
+            console.warn('Native audio route state:', state);
+          }
+        },
+        onAudioChunk: chunk => {
+          if (!acceptingChunks) return;
+          const payload = chunk?.data ?? chunk;
+          if (chunk?.sampleRate) sampleRate = Number(chunk.sampleRate) || sampleRate;
+          if (payload instanceof Float32Array) appendNativeSamples(payload, chunk?.channels || 1);
+          else if (payload instanceof ArrayBuffer) appendNativeSamples(new Float32Array(payload), chunk?.channels || 1);
+          else if (ArrayBuffer.isView(payload)) {
+            const view = new Float32Array(payload.buffer, payload.byteOffset, Math.floor(payload.byteLength / 4));
+            appendNativeSamples(view, chunk?.channels || 1);
+          }
+        }
+      });
+      sampleRate = Number(result?.sampleRate || result?.actualSampleRate) || sampleRate;
+      return { mode: 'native', sampleRate, channels: result?.channels || 1 };
+    } catch (error) {
+      nativeCaptureActive = false;
+      recording = false;
+      acceptingChunks = false;
+      chunks = [];
+      throw error;
+    }
+  }
   const ctx = getContext();
   await ctx.resume();
   await requestMic(inputDeviceId);
@@ -108,12 +172,34 @@ export async function startRecording({ monitor = true, inputGainDb = 0, inputDev
   return { mode: 'scriptprocessor' };
 }
 
+function appendNativeSamples(input, channels = 1) {
+  if (!(input instanceof Float32Array) || !input.length) return;
+  if (channels <= 1) {
+    const copy = new Float32Array(input.length);
+    for (let i = 0; i < input.length; i++) copy[i] = input[i] * nativeInputGain;
+    chunks.push(copy);
+    return;
+  }
+  const frames = Math.floor(input.length / channels);
+  const mono = new Float32Array(frames);
+  for (let frame = 0; frame < frames; frame++) {
+    let sum = 0;
+    for (let channel = 0; channel < channels; channel++) sum += input[frame * channels + channel] || 0;
+    mono[frame] = (sum / channels) * nativeInputGain;
+  }
+  chunks.push(mono);
+}
+
 export function setMonitor(on) {
   if (monitorGain) monitorGain.gain.value = on ? 0.5 : 0;
 }
 
 export async function stopRecording() {
   recording = false;
+  if (nativeCaptureActive) {
+    try { await stopNativeAudioCapture(); }
+    finally { nativeCaptureActive = false; }
+  }
   if (workletNode) {
     // Drain audio-thread messages before closing the port; otherwise the final blocks can be lost.
     await new Promise((resolve) => {

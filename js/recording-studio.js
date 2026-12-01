@@ -1,6 +1,6 @@
 // Dedicated mobile recording desk: explicit input selection, mic check and one-tap takes.
 import { state } from './state.js';
-import { requestMic, hasMic, getStream } from './recorder.js';
+import { requestMic, hasMic, getStream, listAudioInputs } from './recorder.js';
 import { getContext } from './audio-engine.js';
 import { startRecord, stopRecord, toast } from './transport.js';
 import { saveProject } from './storage.js';
@@ -38,7 +38,7 @@ function render(){
  inputSelect.onchange=()=>{selectedInput=inputSelect.value||null;const t=selectedTrack();if(t){t.inputDeviceId=selectedInput;saveProject().catch(console.error);}};
  inputLabel.append(inputSelect);card.append(inputLabel);
  const refresh=el('button','btn','↻ DETECTAR ENTRADAS');refresh.type='button';
- refresh.onclick=async()=>{try{const stream=await requestMic(selectedTrack()?.inputDeviceId||selectedInput||null);startMeter(stream);const devices=await navigator.mediaDevices.enumerateDevices();const inputs=devices.filter(d=>d.kind==='audioinput');inputSelect.replaceChildren(def);inputs.forEach((d,i)=>{const o=el('option','',d.label||'Entrada '+(i+1));o.value=d.deviceId;inputSelect.append(o);});if(selectedTrack()?.inputDeviceId)inputSelect.value=selectedTrack().inputDeviceId;status.querySelector('span').textContent='MICRÓFONO CONECTADO · '+(stream.getAudioTracks()[0]?.label||'ENTRADA ACTIVA');status.classList.add('connected');toast('Entrada de audio preparada');}catch(e){status.querySelector('span').textContent='NO SE PUDO ACCEDER AL MICRÓFONO';toast(e.message||'Revisa los permisos del micrófono');}};
+ refresh.onclick=async()=>{try{const stream=await requestMic(selectedTrack()?.inputDeviceId||selectedInput||null);if(stream?.getAudioTracks)startMeter(stream);const inputs=await listAudioInputs();inputSelect.replaceChildren(def);inputs.forEach((d,i)=>{const o=el('option','',d.label||'Entrada '+(i+1));o.value=d.deviceId;inputSelect.append(o);});if(selectedTrack()?.inputDeviceId)inputSelect.value=selectedTrack().inputDeviceId;const native=inputs.some(d=>d.native);status.querySelector('span').textContent=native?'INTERFAZ NATIVA DISPONIBLE · '+(inputs.find(d=>d.deviceId===selectedTrack()?.inputDeviceId)?.label||inputs[0]?.label||'ENTRADA USB'):'MICRÓFONO CONECTADO · '+(stream?.getAudioTracks?.()[0]?.label||'ENTRADA ACTIVA');status.classList.add('connected');toast('Entrada de audio preparada');}catch(e){status.querySelector('span').textContent='NO SE PUDO ACCEDER A LA ENTRADA';toast(e.message||'Revisa los permisos de audio');}};
  card.append(refresh);
  const meter=el('div','recording-meter-wrap');const meterHead=el('div','recording-meter-head');meterHead.append(el('span','','NIVEL DE ENTRADA'),el('strong','','SIN SEÑAL'));meterHead.lastChild.id='recording-meter-value';const track=el('div','recording-meter');const fill=el('i','');fill.id='recording-meter-fill';track.append(fill);meter.append(meterHead,track);card.append(meter);
  const gainLabel=el('label','recording-field');gainLabel.append(el('span','','GANANCIA DE ENTRADA'));
@@ -56,7 +56,7 @@ function render(){
  const midiHost=el('div','midi-performance-host');midiHost.id='midi-performance-host';
  const pianoDetails=el('details','recording-card midi-roll-drawer');const pianoSummary=el('summary','midi-roll-summary','♬  ABRIR PIANO ROLL · EDITAR NOTAS Y ACORDES');const pianoHost=el('div','midi-roll-host');pianoDetails.append(pianoSummary,pianoHost);
  wrap.append(hero,status,card,midiHost,pianoDetails,hint);host.append(wrap);mountMidiPerformanceDesk(midiHost);mountMidiEditorInto(pianoHost);
- if(hasMic()&&navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const inputs=ds.filter(d=>d.kind==='audioinput');if(inputs.length){status.querySelector('span').textContent='ENTRADA AUTORIZADA · '+(inputs[0].label||'MICRÓFONO DISPONIBLE');status.classList.add('connected');}}).catch(()=>{});}
+ if(hasMic()){listAudioInputs().then(inputs=>{if(inputs.length){const native=inputs.some(d=>d.native);status.querySelector('span').textContent=native?'INTERFAZ NATIVA AUTORIZADA · '+(inputs[0].label||'AUDIO USB DISPONIBLE'):'ENTRADA AUTORIZADA · '+(inputs[0].label||'MICRÓFONO DISPONIBLE');status.classList.add('connected');}}).catch(()=>{});}
  if(hasMic()&&getStream())startMeter(getStream());
 }
 export function mountRecordingStudio(){host=$('recording-studio-host');if(!host)return;render();if(!window.__musicToolRecordingPoll){window.__musicToolRecordingPoll=setInterval(()=>{const b=host?.querySelector('.record-main-button');if(!b)return;b.textContent=state.isRecording?'■  FINALIZAR TOMA':'●  EMPEZAR A GRABAR';b.classList.toggle('is-recording',state.isRecording);const s=host.querySelector('#recording-status span');if(s&&state.isRecording){s.textContent='GRABANDO · '+(selectedTrack()?.name||'PISTA');host.querySelector('#recording-status')?.classList.add('recording');}else if(s){s.textContent=hasMic()?'MICRÓFONO CONECTADO':'MICRÓFONO SIN COMPROBAR';host.querySelector('#recording-status')?.classList.remove('recording');}},250);}}
