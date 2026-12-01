@@ -1,0 +1,71 @@
+/* MUSICTOOL V8.12 — responsive icon and control system.
+   FL Studio-inspired workflow clarity: compact tool icons, consistent hit areas,
+   strong active states and scalable navigation. Original icon artwork. */
+:root{
+ --icon-size:21px;--icon-hit:42px;--icon-label:9px;
+ --control-bg:#252e33;--control-border:#4b575d;--control-active:#c6a878;
+}
+.ui-icon{display:block;width:var(--icon-size);height:var(--icon-size);flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#topbar .transport-btn,#topbar .top-actions .btn{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+#topbar .transport-btn{width:var(--icon-hit);min-width:var(--icon-hit);height:var(--icon-hit);min-height:var(--icon-hit);padding:0}
+#topbar .transport-btn .ui-icon{width:19px;height:19px}
+#topbar .top-actions #btn-save{width:var(--icon-hit);min-width:var(--icon-hit);height:var(--icon-hit);padding:0}
+#topbar .top-actions #btn-save .ui-icon{width:20px;height:20px}
+#bottomnav{display:flex;align-items:stretch}
+#bottomnav>.nav-btn{
+ flex:1 1 0;min-width:0;min-height:52px;padding:5px 2px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+#bottomnav>.nav-btn .nav-icon{width:26px;height:25px;display:grid;place-items:center;line-height:1;font-size:0}
+#bottomnav>.nav-btn .nav-icon .ui-icon{width:21px;height:21px;stroke-width:1.75}
+#bottomnav>.nav-btn .nav-label{
+ display:block;max-width:100%;font-size:var(--icon-label);line-height:1.1;
+ font-weight:850;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:clip;
+}
+#bottomnav>.nav-btn.active .nav-icon{color:var(--pro-gold-hi)}
+#bottomnav>.nav-btn:focus-visible,#topbar button:focus-visible{
+ outline:2px solid var(--pro-gold-hi);outline-offset:2px;
+}
+#view-playlist .playlist-toolbar>.btn,#view-playlist .compact-toggle{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ min-width:var(--icon-hit);min-height:var(--icon-hit);height:var(--icon-hit);
+ padding:0 9px;font-size:17px;line-height:1;
+}
+.edit-tools-panel .compact-toggle{min-width:var(--icon-hit);min-height:var(--icon-hit)}
+/* Keep all controls comfortably tappable without allowing icon glyphs to dictate layout. */
+button,summary{ -webkit-tap-highlight-color:transparent; }
+@media(min-width:681px){
+ #bottomnav{justify-content:center;gap:7px}
+ #bottomnav>.nav-btn{flex:0 1 150px;min-height:48px;flex-direction:row;gap:9px;padding:6px 12px}
+ #bottomnav>.nav-btn .nav-icon{width:24px;height:24px}
+ #bottomnav>.nav-btn .nav-icon .ui-icon{width:22px;height:22px}
+ #bottomnav>.nav-btn .nav-label{font-size:9px;letter-spacing:.11em}
+}
+@media(max-width:420px){
+ :root{--icon-size:19px;--icon-hit:40px;--icon-label:7.5px}
+ #topbar{gap:3px}
+ #topbar .transport{gap:2px;padding:2px}
+ #topbar .transport-btn{width:36px;min-width:36px;height:38px;min-height:38px}
+ #topbar .transport-btn .ui-icon{width:17px;height:17px}
+ #topbar .display{min-width:51px!important;padding:3px 4px!important;font-size:9px!important}
+ #topbar .display.small{min-width:34px!important;font-size:7px!important}
+ #topbar .top-actions #btn-save{width:36px;min-width:36px;height:38px}
+ #bottomnav{gap:0;padding-inline:2px}
+ #bottomnav>.nav-btn{min-height:48px;padding:4px 1px;gap:3px}
+ #bottomnav>.nav-btn .nav-icon{width:24px;height:23px}
+ #bottomnav>.nav-btn .nav-icon .ui-icon{width:19px;height:19px}
+ #bottomnav>.nav-btn .nav-label{font-size:7px;letter-spacing:.015em}
+ .workspace-more>summary{width:30px;height:38px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ :root{--icon-hit:36px;--icon-size:18px}
+ #bottomnav>.nav-btn{min-height:36px;flex-direction:row;gap:5px}
+ #bottomnav>.nav-btn .nav-icon{width:21px;height:21px}
+ #bottomnav>.nav-btn .nav-label{font-size:8px}
+ #topbar .transport-btn{width:34px;min-width:34px;height:34px;min-height:34px}
+}
+@media(prefers-reduced-motion:reduce){
+ #bottomnav>.nav-btn,#topbar .transport-btn{transition:none!important}
+}
