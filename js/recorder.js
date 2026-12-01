@@ -20,7 +20,11 @@ let sampleRate = 48000;
 let activeDeviceId = null;
 let nativePermissionGranted = false;
 let nativeCaptureActive = false;
-let nativeInputGain = 1;\nlet inputPeakDb = -60;\nlet inputPeakAt = 0;\nfunction measureInputPeak(samples){let peak=0;for(let i=0;i<samples.length;i++)peak=Math.max(peak,Math.abs(samples[i]));if(peak>0){const db=20*Math.log10(peak);if(db>inputPeakDb||performance.now()-inputPeakAt>350)inputPeakDb=db;inputPeakAt=performance.now();}}\nexport function getInputPeakDb(){const age=performance.now()-inputPeakAt;if(age>80)inputPeakDb=Math.max(-60,inputPeakDb-Math.min(24,(age-80)*.035));return inputPeakDb;}
+let nativeInputGain = 1;
+let inputPeakDb = -60;
+let inputPeakAt = 0;
+function measureInputPeak(samples){let peak=0;for(let i=0;i<samples.length;i++)peak=Math.max(peak,Math.abs(samples[i]));if(peak>0){const db=20*Math.log10(peak);if(db>inputPeakDb||performance.now()-inputPeakAt>350)inputPeakDb=db;inputPeakAt=performance.now();}}
+export function getInputPeakDb(){const age=performance.now()-inputPeakAt;if(age>80)inputPeakDb=Math.max(-60,inputPeakDb-Math.min(24,(age-80)*.035));return inputPeakDb;}
 
 const WORKLET_URL = new URL('./worklets/recorder-processor.js', import.meta.url);
 let workletReady = false;
@@ -161,7 +165,8 @@ export async function startRecording({ monitor = true, inputGainDb = 0, inputDev
   scriptNode = ctx.createScriptProcessor(bufSize, 1, 1);
   scriptNode.onaudioprocess = (ev) => {
     if (!recording) return;
-    const inp = ev.inputBuffer.getChannelData(0);\n    measureInputPeak(inp);
+    const inp = ev.inputBuffer.getChannelData(0);
+    measureInputPeak(inp);
     const copy = new Float32Array(inp.length);
     copy.set(inp);
     chunks.push(copy);
