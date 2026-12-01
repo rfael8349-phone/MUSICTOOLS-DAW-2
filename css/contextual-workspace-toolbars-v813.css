@@ -1,0 +1,54 @@
+/* V8.13 contextual toolbars — task-specific controls, one visual language. */
+.workspace-contextbar{
+ position:relative;z-index:12;flex:0 0 auto;min-width:0;min-height:62px;
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:8px clamp(10px,2vw,22px);
+ color:#e7edf0;background:linear-gradient(180deg,rgba(31,43,52,.98),rgba(17,26,34,.98));
+ border-bottom:1px solid #354650;box-shadow:0 5px 16px #0003;
+}
+.workspace-context-identity{display:flex;align-items:center;gap:11px;min-width:0}
+.workspace-context-identity>.ws-tool-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:1px solid #52616a;border-radius:10px;background:linear-gradient(145deg,#34444d,#1b272e);color:#d8bd8c;box-shadow:inset 0 1px #ffffff18,0 3px 8px #0004}
+.ws-tool-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.workspace-context-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.workspace-context-copy strong{font-size:11px;line-height:1.1;letter-spacing:.16em;font-weight:900;color:#f2f4f3}
+.workspace-context-copy>span{font-size:10px;line-height:1.25;color:#9eafb8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workspace-context-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.ws-tool-action{
+ min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ padding:0 11px;border:1px solid #3c505c;border-radius:8px;
+ background:linear-gradient(180deg,#2b3a43,#1b2931);color:#dce5e8;
+ font-size:9px;line-height:1;font-weight:850;letter-spacing:.065em;white-space:nowrap;
+ box-shadow:inset 0 1px #ffffff0d,0 2px 5px #0003;cursor:pointer;touch-action:manipulation;
+}
+.ws-tool-action .ws-tool-icon{width:16px;height:16px;display:grid;place-items:center;color:#b9c9cf}
+.ws-tool-action .ws-tool-icon svg{width:16px;height:16px}
+.ws-tool-action.is-primary{border-color:#806d4d;background:linear-gradient(180deg,#6e5d43,#433a2d);color:#fff3dc}
+.ws-tool-action:active{transform:translateY(1px);filter:brightness(1.12)}
+.ws-tool-action:focus-visible{outline:2px solid #d5bd8d;outline-offset:2px}
+#view-mixer .placeholder-panel,#view-pianoroll .creative-view,#view-gear .gear-library{min-height:0}
+#view-studio .recording-studio-host,#view-video .video-studio-host{flex:1 1 auto;min-height:0}
+@media(max-width:620px){
+ .workspace-contextbar{min-height:54px;padding:6px 8px;gap:6px}
+ .workspace-context-identity{gap:7px}
+ .workspace-context-identity>.ws-tool-icon{width:30px;height:30px;flex-basis:30px;border-radius:8px}
+ .workspace-context-identity>.ws-tool-icon svg{width:18px;height:18px}
+ .workspace-context-copy strong{font-size:9px;letter-spacing:.12em}
+ .workspace-context-copy>span{max-width:36vw;font-size:8px}
+ .workspace-context-actions{gap:4px}
+ .ws-tool-action{min-height:36px;padding:0 7px;gap:4px;font-size:8px;letter-spacing:.025em}
+ .ws-tool-action .ws-tool-icon,.ws-tool-action .ws-tool-icon svg{width:14px;height:14px}
+}
+@media(max-width:390px){
+ .workspace-contextbar{align-items:flex-start;flex-direction:column;padding:7px 9px;gap:7px}
+ .workspace-context-identity{width:100%}
+ .workspace-context-copy>span{max-width:calc(100vw - 64px)}
+ .workspace-context-actions{width:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+ .workspace-context-actions::-webkit-scrollbar{display:none}
+ .ws-tool-action{min-height:34px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .workspace-contextbar{min-height:42px;padding:4px 10px}
+ .workspace-context-identity>.ws-tool-icon{width:28px;height:28px;flex-basis:28px}
+ .workspace-context-copy>span{font-size:8px}
+ .ws-tool-action{min-height:32px}
+}
