@@ -75,6 +75,7 @@ export async function listAudioInputs() {
 }
 
 export async function startRecording({ monitor = true, inputGainDb = 0, inputDeviceId = null } = {}) {
+  inputPeakDb = -60; inputPeakAt = performance.now();
   if (hasNativeAudioBridge()) {
     await requestMic(inputDeviceId);
     chunks = [];
