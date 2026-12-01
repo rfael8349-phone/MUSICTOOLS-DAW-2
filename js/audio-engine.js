@@ -22,7 +22,7 @@ function makeChannel(trackId){
 export function ensureChannel(trackId){getContext();return channels.get(trackId)||makeChannel(trackId);}
 function buildFx(ch,track){
  const effects=(track.effects||[]).filter(f=>f.enabled);
- const signature=effects.map(f=>f.type+':'+(f.mix??.35)).join('|');
+ const signature=effects.map(f=>JSON.stringify([f.type,f.model,f.mix,f.drive,f.tone])).join('|');
  if(signature===ch.fxSignature)return;
  for(const n of ch.fxNodes){try{n.disconnect();}catch{}try{if(typeof n.stop==='function')n.stop();}catch{}}
  ch.fxNodes=[];
@@ -45,12 +45,24 @@ function buildFx(ch,track){
   }else if(fx.type==='chorus'){
    effect=ctx.createDelay(.08);effect.delayTime.value=.018;const lfo=ctx.createOscillator(),depth=ctx.createGain();lfo.frequency.value=.8;depth.gain.value=.006;lfo.connect(depth);depth.connect(effect.delayTime);lfo.start();ch.fxNodes.push(lfo,depth);
   }else if(fx.type==='amp-cab'){
+   const model=fx.model||'amber',drive=Math.max(.5,Number(fx.drive)||1.5),tone=Math.max(0,Math.min(1,Number(fx.tone??.6)));
    effect=ctx.createWaveShaper();const curve=new Float32Array(2048);
-   for(let i=0;i<curve.length;i++){const x=i*2/(curve.length-1)-1;curve[i]=Math.tanh(x*2.4)*.88;}
+   const saturation=model==='stack'?drive*1.65:model==='dust'?drive*2.1:drive;
+   for(let i=0;i<curve.length;i++){const x=i*2/(curve.length-1)-1;curve[i]=Math.tanh(x*saturation)*(.78+tone*.18);}
    effect.curve=curve;effect.oversample='4x';
-   const cab=ctx.createBiquadFilter();cab.type='lowpass';cab.frequency.value=5200;cab.Q.value=.65;
-   const lowCut=ctx.createBiquadFilter();lowCut.type='highpass';lowCut.frequency.value=75;lowCut.Q.value=.7;
+   const cab=ctx.createBiquadFilter();cab.type='lowpass';cab.frequency.value=model==='cab-dark'?2800+tone*1800:model==='cab-open'?5200+tone*4500:3200+tone*5200;cab.Q.value=.65;
+   const lowCut=ctx.createBiquadFilter();lowCut.type='highpass';lowCut.frequency.value=model==='clean'?48:70;lowCut.Q.value=.7;
    effect.connect(cab);cab.connect(lowCut);effectOutput=lowCut;ch.fxNodes.push(cab,lowCut);
+  }else if(fx.type==='tape'||fx.type==='console-sat'){
+   effect=ctx.createWaveShaper();const curve=new Float32Array(2048),drive=fx.type==='tape'?1.5:1.18;
+   for(let i=0;i<curve.length;i++){const x=i*2/(curve.length-1)-1;curve[i]=Math.tanh(x*drive)/(Math.tanh(drive));}
+   effect.curve=curve;effect.oversample='4x';
+   const tone=ctx.createBiquadFilter();tone.type='lowpass';tone.frequency.value=fx.type==='tape'?9200:15500;tone.Q.value=.55;
+   effect.connect(tone);effectOutput=tone;ch.fxNodes.push(tone);
+  }else if(fx.type==='spring-reverb'){
+   effect=ctx.createConvolver();const length=Math.floor(ctx.sampleRate*1.15),imp=ctx.createBuffer(2,length,ctx.sampleRate);
+   for(let c=0;c<2;c++){const d=imp.getChannelData(c);for(let i=0;i<length;i++){const t=i/ctx.sampleRate;const early=(i%Math.max(1,Math.floor(ctx.sampleRate*.037))===0)?0.55:0;d[i]=((Math.random()*2-1)*Math.exp(-t*3.8)*.18)+(early*Math.exp(-t*7));}}
+   effect.buffer=imp;
   }
   if(effect){
    const dry=ctx.createGain(),wet=ctx.createGain(),sum=ctx.createGain();
