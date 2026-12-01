@@ -1,0 +1,59 @@
+/* V8.16 — contour LED that traces the iPhone notch silhouette. */
+#notch-led-strip{
+  position:fixed;
+  z-index:10000;
+  top:0;
+  left:0;
+  right:0;
+  height:max(48px,env(safe-area-inset-top,54px));
+  pointer-events:none;
+  overflow:visible;
+  opacity:.92;
+}
+#notch-led-contour{
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.notch-led-track,
+#notch-led-fill{
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.notch-led-track{
+  stroke:rgba(132,157,169,.18);
+  stroke-width:2.4;
+}
+#notch-led-fill{
+  stroke:#42e5c4;
+  stroke-width:3.2;
+  stroke-dasharray:1000;
+  stroke-dashoffset:988;
+  filter:drop-shadow(0 0 3px rgba(66,229,196,.8)) drop-shadow(0 0 7px rgba(66,229,196,.35));
+  transition:stroke-dashoffset 65ms linear,stroke .08s ease,filter .08s ease;
+}
+#notch-led-strip[data-mode="idle"]{opacity:.38}
+#notch-led-strip[data-mode="meter"] #notch-led-fill{
+  stroke:#56e3bf;
+  filter:drop-shadow(0 0 3px rgba(66,229,196,.8));
+}
+#notch-led-strip[data-mode="beat"] #notch-led-fill{
+  stroke:#4be4c2;
+  filter:drop-shadow(0 0 5px #4be4c2) drop-shadow(0 0 12px rgba(75,228,194,.85));
+}
+#notch-led-strip[data-mode="beat"][data-accent="true"] #notch-led-fill{
+  stroke:#ffd166;
+  filter:drop-shadow(0 0 5px #ffd166) drop-shadow(0 0 13px rgba(255,209,102,.9));
+}
+@media (orientation:landscape){
+  #notch-led-strip{display:none}
+}
+@media (min-width:700px){
+  #notch-led-strip{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #notch-led-fill{transition:none!important}
+}

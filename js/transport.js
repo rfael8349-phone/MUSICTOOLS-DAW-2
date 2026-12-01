@@ -15,6 +15,16 @@ let localRecTimer = null;
 let recordStarting = false;
 let recordStartToken = 0;
 let playToken = 0;
+const visualBeatTimers = new Set();
+function scheduleVisualBeat(when,beat,beatsPerBar){
+  const ctx=getContext();
+  const delay=Math.max(0,(when-ctx.currentTime)*1000);
+  const timer=setTimeout(()=>{
+    visualBeatTimers.delete(timer);
+    window.dispatchEvent(new CustomEvent('musictool:beat',{detail:{beat:(beat%beatsPerBar)+1,beatsPerBar,accent:(beat%beatsPerBar)===0}}));
+  },delay);
+  visualBeatTimers.add(timer);
+}
 function clearRecordArm() {
   recordArmedTrack = null;
   state.recordArmedTrackId = null;
@@ -137,6 +147,7 @@ export async function startRecord() {
     // Schedule the count-in against the Web Audio clock, not setInterval.
     for (let i = 0; i < beats; i++) {
       playClick(firstClick + i * beatDuration, i === 0);
+      scheduleVisualBeat(firstClick + i * beatDuration, i, beats);
     }
 
     await new Promise((resolve) => setTimeout(resolve, beats * beatDuration * 1000));
@@ -242,6 +253,7 @@ function scheduleMetronome(fromSec) {
     const ctx2 = getContext();
     while (nextClickTime < ctx2.currentTime + 0.15) {
       playClick(nextClickTime, (beat % beatsPerBar) === 0);
+      scheduleVisualBeat(nextClickTime, beat, beatsPerBar);
       beat++;
       nextClickTime = t0 + (beat * beatDur - fromSec);
     }
@@ -250,6 +262,8 @@ function scheduleMetronome(fromSec) {
 
 function stopMetronome() {
   if (metroTimer) { clearInterval(metroTimer); metroTimer = null; }
+  for(const timer of visualBeatTimers)clearTimeout(timer);
+  visualBeatTimers.clear();
 }
 
 // ---- Helpers ----
