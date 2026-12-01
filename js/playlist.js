@@ -549,6 +549,20 @@ export function renderPlayhead(sec) {
 }
 
 export function renderPlayheadLine() { /* legacy alias */ }
+export function editSelectedClip(action){
+ const x=getSelectedClip();
+ if(action==='paste'){pasteClip(findTrack(state.selectedTrackId));return;}
+ if(!x)return toast('Selecciona una toma primero');
+ const {track,clip}=x;
+ if(action==='copy'){clipClipboard={...clip};updateEditToolbar();toast('Toma copiada');return;}
+ if(action==='cut'){pushHistory();clipClipboard={...clip};removeClip(track.id,clip.id);state.selectedClipId=null;refreshAll();saveProject();toast('Toma cortada');return;}
+ if(action==='duplicate'){pushHistory();const copy={...clip,id:newId('clip'),startSec:clip.startSec+clip.lengthSec,name:(clip.name||'Audio')+' copy'};track.clips.push(copy);state.selectedClipId=copy.id;refreshAll();saveProject();toast('Toma duplicada');return;}
+ if(action==='split'){splitClip(track,clip);return;}
+ if(action==='delete'){pushHistory();removeClip(track.id,clip.id);state.selectedClipId=null;refreshAll();saveProject();toast('Toma eliminada');return;}
+ if(action==='fade-in'){setClipFade('fadeInSec');return;}
+ if(action==='fade-out'){setClipFade('fadeOutSec');return;}
+ if(action==='normalize'){normalizeSelectedClip();return;}
+}
 export async function exportSelectedTrack(){
  const track=findTrack(state.selectedTrackId);if(!track)return toast('Selecciona una pista');
  return exportTrack(track);
