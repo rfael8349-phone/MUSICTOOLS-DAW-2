@@ -78,3 +78,5 @@ export function initHaptics() {
   };
   document.documentElement.dataset.haptics = enabled ? 'on' : 'off';
 }
+
+document.addEventListener('DOMContentLoaded', initHaptics, { once: true });
