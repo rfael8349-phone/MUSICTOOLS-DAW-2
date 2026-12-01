@@ -1,5 +1,6 @@
 import { state } from './state.js';
-import { getMasterPeakDb } from './audio-engine.js';\nimport { getInputPeakDb } from './recorder.js';
+import { getMasterPeakDb } from './audio-engine.js';
+import { getInputPeakDb } from './recorder.js';
 
 export function mountNotchLed(){
   const strip=document.getElementById('notch-led-strip');
