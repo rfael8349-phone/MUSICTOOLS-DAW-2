@@ -65,3 +65,18 @@
 .vs-device-port b{font-size:10px;color:#72c9ff;letter-spacing:.1em}
 .vs-device-port span{font-size:9px;color:#c0ccda}
 .vs-device-foot{font-size:10px;line-height:1.45;color:var(--text-dim)}
+
+/* V8.0 mobile-first camera controls: two balanced columns on iPhone */
+#view-studio .vs-camera-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-studio .vs-camera-settings>summary,#view-studio .vs-camera-settings>.vs-note,#view-studio .vs-camera-toggles,#view-studio .vs-camera-settings .vs-range-label{grid-column:1/-1}
+#view-studio .vs-camera-settings .vs-field{min-width:0}
+#view-studio .vs-camera-settings .vs-select{min-width:0;width:100%;font-size:11px}
+#view-studio .vs-device-manager>summary{list-style:none}
+#view-studio .vs-device-manager>summary::-webkit-details-marker{display:none}
+#view-studio .vs-device-manager>summary:after{content:"＋";margin-left:auto;color:var(--cyan)}
+#view-studio .vs-device-manager[open]>summary:after{content:"−"}
+@media(max-width:520px){
+ #view-studio .vs-camera-settings{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #view-studio .vs-camera-settings .vs-field{font-size:9px}
+ #view-studio .vs-camera-settings .vs-select{font-size:10px;padding:7px}
+}
