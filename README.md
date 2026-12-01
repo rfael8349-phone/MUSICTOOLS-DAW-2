@@ -79,3 +79,14 @@ Changes are committed to the feature branch. Runtime testing is still required o
 - Uses the recording formats supported by the browser. MP4 is selected when supported; otherwise WebM may be used.
 
 **Important compatibility note:** this is a web/PWA implementation. iOS Safari may not expose every USB audio interface as a selectable input, and MediaRecorder/container support varies by iOS version. A native iOS wrapper using AVFoundation/Core Audio may be required for guaranteed MOOER USB routing and MP4 export. Test camera permission, selected USB input, track playback in the recorded mix, and long-take stability on the actual iPhone before relying on it for performances.
+
+
+## V7.8.1 — stable workspace and independent sizing
+
+- Removes view-entry movement and press-scale animation to keep panels visually anchored.
+- Adds persistent workspace density control (85–120%) and independent track-header width control (90–280 px).
+- Keeps the playlist timeline zoom separate from the overall interface density.
+- Limits overscroll and reserves scrolling for content areas; the controls remain in a compact, horizontally scrollable device toolbar.
+- The browser viewport remains at device scale; these controls resize the DAW workspace rather than asking users to pinch-zoom the page.
+
+**Validation status:** verify the new sliders, track panel sizing, timeline zoom, and touch behavior on iPhone Safari and Android Chrome. Device-level testing remains outstanding.
