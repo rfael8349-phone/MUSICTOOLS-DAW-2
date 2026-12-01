@@ -66,7 +66,7 @@ function buildUI(){
   const note=make('p','vs-note','En iPhone, la entrada MOOER solo aparecerá si iOS la expone como dispositivo de audio USB. La web no puede forzar el reconocimiento del adaptador.');
   controls.append(inputLabel,inputActions,inputVol,note);
   const recordCard=make('section','vs-card vs-record-card');recordCard.append(make('h3','','03 · GRABACIÓN FINAL'));
-  const formatRow=make('div','vs-format-row');const formatLabel=make('label','vs-field');formatLabel.append(make('span','','FORMATO DE VÍDEO'));const format=make('select','vs-select');format.id='vs-format';[['auto','Automático (recomendado)'],['mp4','MP4 si el navegador lo admite'],['webm','WebM']].forEach(([v,t])=>{const o=make('option','',t);o.value=v;format.append(o);});formatLabel.append(format);formatRow.append(formatLabel);
+  const formatRow=make('div','vs-format-row');const formatLabel=make('label','vs-field');formatLabel.append(make('span','','FORMATO DE VÍDEO'));const format=make('select','vs-select');format.id='vs-format';[['auto','Automático (recomendado)'],['mp4','MP4 si el navegador lo admite'],['webm','WebM']].forEach(([v,t])=>{const o=make('option','',t);o.value=v;format.append(o);});formatLabel.append(format);const qualityLabel=make('label','vs-field');qualityLabel.append(make('span','','CALIDAD / TAMAÑO DE ARCHIVO'));const quality=make('select','vs-select');quality.id='vs-quality';[['high','Alta · 8 Mbps'],['standard','Equilibrada · 6 Mbps'],['compact','Compacta · 3 Mbps']].forEach(([v,t])=>{const o=make('option','',t);o.value=v;quality.append(o);});qualityLabel.append(quality);formatRow.append(formatLabel,qualityLabel);
   const recordActions=make('div','vs-record-actions');const rec=make('button','vs-record','●  GRABAR VÍDEO');rec.id='vs-record';const stop=make('button','vs-btn vs-stop','■  DETENER');stop.id='vs-stop';stop.disabled=true;recordActions.append(rec,stop);
   const result=make('div','vs-result');result.id='vs-result';
   recordCard.append(formatRow,recordActions,result);
@@ -114,6 +114,7 @@ async function startCamera(){
     $('vs-preview').srcObject=cameraStream;await $('vs-preview').play().catch(()=>{});
     $('vs-preview-empty').hidden=true;$('vs-camera').textContent='▣ APAGAR CÁMARA';$('vs-flip').disabled=false;
     $('vs-preview-wrap')?.style.setProperty('aspect-ratio',ratio[0]+' / '+ratio[1]);
+    $('vs-preview').style.transform=$('vs-mirror')?.checked&&facing==='user'?'scaleX(-1)':'';
     $('vs-status').textContent='●  CÁMARA ACTIVA · '+(facing==='user'?'FRONTAL':'TRASERA');
     refreshCameraCapabilities();
     refreshCameraChoices();
