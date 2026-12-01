@@ -503,7 +503,7 @@
 .instrument-caption { color:#aebdcd; font-size:10px; letter-spacing:1px; }
 .studio-select { background:#0b1420; border:1px solid #52647b; color:#e8edf4; border-radius:4px; padding:7px; min-height:34px; }
 .instrument-panel .studio-note { color:#aebdcd; }
-.computer-keys { display:grid; grid-template-columns:repeat(9,minmax(30px,1fr)); gap:5px; margin:12px 0; }
+.computer-keys { display:grid; grid-template-columns:repeat(8,minmax(30px,1fr)); gap:5px; margin:12px 0; }
 .computer-key { min-height:58px; border:1px solid #8395aa; border-bottom:4px solid #53667d; border-radius:4px; background:linear-gradient(#f8fbff,#b8c6d8); color:#172638; font-weight:800; font-size:14px; touch-action:none; }
 .computer-key:active,.launch-pad:active { transform:translateY(2px); filter:brightness(1.2); }
 .launchpad-grid { display:grid; grid-template-columns:repeat(4,minmax(52px,1fr)); gap:7px; max-width:440px; margin-top:12px; }
