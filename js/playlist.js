@@ -53,6 +53,7 @@ export function redoEdit() {
 export function mount() {
   zoomInput = document.getElementById('playlist-zoom');
   snapBtn = document.getElementById('btn-snap');
+  bindEditToolbar();
 
   zoomInput.addEventListener('input', () => {
     state.zoom = Number(zoomInput.value);
@@ -79,11 +80,34 @@ export function mount() {
   refreshAll();
 }
 
+function bindEditToolbar(){
+  const actions={
+    'edit-undo':()=>undoEdit(),'edit-redo':()=>redoEdit(),
+    'edit-cut':()=>{const x=getSelectedClip();if(!x)return toast('Selecciona un clip');pushHistory();clipClipboard={...x.clip};removeClip(x.track.id,x.clip.id);state.selectedClipId=null;refreshAll();saveProject();toast('Clip cortado');},
+    'edit-copy':()=>{const x=getSelectedClip();if(!x)return toast('Selecciona un clip');clipClipboard={...x.clip};toast('Clip copiado');},
+    'edit-paste':()=>pasteClip(findTrack(state.selectedTrackId)),
+    'edit-duplicate':()=>{const x=getSelectedClip();if(!x)return toast('Selecciona un clip');pushHistory();const c={...x.clip,id:newId('clip'),startSec:x.clip.startSec+x.clip.lengthSec,name:(x.clip.name||'Audio')+' copy'};x.track.clips.push(c);state.selectedClipId=c.id;refreshAll();saveProject();toast('Clip duplicado');},
+    'edit-split':()=>{const x=getSelectedClip();if(!x)return toast('Selecciona un clip');splitClip(x.track,x.clip);},
+    'edit-fade-in':()=>setClipFade('fadeInSec'),
+    'edit-fade-out':()=>setClipFade('fadeOutSec'),
+    'edit-normalize':()=>normalizeSelectedClip(),
+    'edit-delete':()=>{const x=getSelectedClip();if(!x)return toast('Selecciona un clip');pushHistory();removeClip(x.track.id,x.clip.id);state.selectedClipId=null;refreshAll();saveProject();toast('Clip eliminado');},
+    'edit-export-track':()=>exportSelectedTrack()
+  };
+  for(const [id,fn] of Object.entries(actions)){const b=document.getElementById(id);if(b)b.addEventListener('click',fn);}
+  updateEditToolbar();
+}
+function getSelectedClip(){const track=findTrack(state.selectedTrackId)||state.tracks.find(t=>t.clips?.some(c=>c.id===state.selectedClipId));if(!track)return null;const clip=track.clips.find(c=>c.id===state.selectedClipId);return clip?{track,clip}:null;}
+function updateEditToolbar(){const has=!!getSelectedClip();for(const id of ['edit-cut','edit-copy','edit-duplicate','edit-split','edit-fade-in','edit-fade-out','edit-normalize','edit-delete']){const b=document.getElementById(id);if(b)b.disabled=!has;}const paste=document.getElementById('edit-paste');if(paste)paste.disabled=!clipClipboard;const exp=document.getElementById('edit-export-track');if(exp)exp.disabled=!state.tracks.some(t=>t.id===state.selectedTrackId&&t.clips?.some(c=>c.kind==='audio'));}
+function setClipFade(key){const x=getSelectedClip();if(!x)return toast('Selecciona un clip');pushHistory();const current=Number(x.clip[key])||0;x.clip[key]=current?0:Math.min(.45,x.clip.lengthSec/2);refreshAll();saveProject();toast(x.clip[key]?'Fundido aplicado':'Fundido quitado');}
+function normalizeSelectedClip(){const x=getSelectedClip();if(!x?.clip.audioBuffer)return toast('Selecciona un clip de audio');const c=x.clip,b=c.audioBuffer,offset=Math.max(0,Math.floor((c.sourceOffsetSec||0)*b.sampleRate)),end=Math.min(b.length,offset+Math.ceil(c.lengthSec*b.sampleRate));let peak=0;for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=offset;i<end;i+=Math.max(1,Math.floor((end-offset)/250000)))peak=Math.max(peak,Math.abs(d[i]||0));}if(!peak)return toast('El clip está en silencio');pushHistory();c.gainDb=Math.max(-24,Math.min(24,20*Math.log10(.98/peak)));refreshAll();saveProject();toast('Audio normalizado');}
+
 export function renderMixer() { renderStudioMixer(); }
 
 export function refreshAll() {
   renderHeaders();
   renderTimeline();
+  updateEditToolbar();
 }
 
 function renderHeaders() {
@@ -317,6 +341,7 @@ function renderClip(track, clip) {
   el.style.left = (clip.startSec * PX_PER_SEC()) + 'px';
   el.style.width = (clip.lengthSec * PX_PER_SEC()) + 'px';
   el.style.background = `linear-gradient(180deg, ${track.color} 0%, ${shade(track.color, -25)} 100%)`;
+  if(clip.fadeInSec)el.classList.add('clip-fade-in');if(clip.fadeOutSec)el.classList.add('clip-fade-out');
   el.dataset.clipId = clip.id;
 
   const label = document.createElement('div');
@@ -397,19 +422,22 @@ function showClipMenu(track, clip) {
   const heading = document.createElement('strong');
   heading.textContent = clip.name || 'Audio clip';
   const actions = [
-    ['Copy', () => { clipClipboard = { ...clip }; toast('Clip copied'); }],
-    ['Cut', () => { pushHistory(); clipClipboard = { ...clip }; removeClip(track.id, clip.id); state.selectedClipId = null; refreshAll(); saveProject(); toast('Clip cut'); }],
-    ['Paste at playhead', () => pasteClip(track)],
-    ['Duplicate', () => { pushHistory(); const copy = { ...clip, id: newId('clip'), startSec: clip.startSec + clip.lengthSec, name: (clip.name || 'Audio') + ' copy' }; track.clips.push(copy); state.selectedClipId = copy.id; refreshAll(); saveProject(); }],
-    ['Split at playhead', () => splitClip(track, clip)],
-    ['Delete', () => { pushHistory(); removeClip(track.id, clip.id); state.selectedClipId = null; refreshAll(); saveProject(); toast('Clip deleted'); }],
-    ['Cancel', () => {}],
+    ['✂','Cortar',()=>{pushHistory();clipClipboard={...clip};removeClip(track.id,clip.id);state.selectedClipId=null;refreshAll();saveProject();toast('Clip cortado');}],
+    ['⧉','Copiar',()=>{clipClipboard={...clip};updateEditToolbar();toast('Clip copiado');}],
+    ['▣','Pegar',()=>pasteClip(track)],
+    ['⧠','Duplicar',()=>{pushHistory();const copy={...clip,id:newId('clip'),startSec:clip.startSec+clip.lengthSec,name:(clip.name||'Audio')+' copy'};track.clips.push(copy);state.selectedClipId=copy.id;refreshAll();saveProject();}],
+    ['⫶','Dividir',()=>splitClip(track,clip)],
+    ['◧','Fundido entrada',()=>setClipFade('fadeInSec')],
+    ['◨','Fundido salida',()=>setClipFade('fadeOutSec')],
+    ['↗','Normalizar',()=>normalizeSelectedClip()],
+    ['⌫','Eliminar',()=>{pushHistory();removeClip(track.id,clip.id);state.selectedClipId=null;refreshAll();saveProject();toast('Clip eliminado');}],
+    ['×','Cerrar',()=>{}],
   ];
   panel.appendChild(heading);
   const grid = document.createElement('div'); grid.className = 'clip-menu-actions';
-  for (const [label, action] of actions) {
+  for (const [icon, label, action] of actions) {
     const button = document.createElement('button');
-    button.type = 'button'; button.textContent = label;
+    button.type = 'button'; button.textContent = icon; button.title=label; button.setAttribute('aria-label',label);
     button.addEventListener('click', () => { backdrop.remove(); action(); });
     grid.appendChild(button);
   }
@@ -520,3 +548,26 @@ export function renderPlayhead(sec) {
 }
 
 export function renderPlayheadLine() { /* legacy alias */ }
+export async function exportSelectedTrack(){
+ const track=findTrack(state.selectedTrackId);if(!track)return toast('Selecciona una pista');
+ return exportTrack(track);
+}
+export async function exportTrack(track){
+ const clips=(track.clips||[]).filter(c=>c.kind==='audio'&&c.audioBuffer);if(!clips.length)return toast('Esta pista no contiene audio exportable');
+ try{
+  const duration=Math.max(...clips.map(c=>c.startSec+c.lengthSec));const rate=clips[0].audioBuffer.sampleRate||44100;const length=Math.max(1,Math.ceil(duration*rate));
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Offline)throw new Error('Exportación offline no disponible en este navegador');
+  const ctx=new Offline(2,length,rate);
+  for(const clip of clips){const offset=Math.max(0,clip.sourceOffsetSec||0),playLength=Math.min(clip.lengthSec,clip.audioBuffer.duration-offset);if(playLength<=0)continue;const src=ctx.createBufferSource();src.buffer=clip.audioBuffer;const gain=ctx.createGain();const base=Math.pow(10,(Number(clip.gainDb)||0)/20)*Math.max(0,Math.min(2,Number(track.volume)||1));const fi=Math.min(Number(clip.fadeInSec)||0,playLength/2),fo=Math.min(Number(clip.fadeOutSec)||0,playLength/2);gain.gain.setValueAtTime(fi?0:base,clip.startSec);if(fi)gain.gain.linearRampToValueAtTime(base,clip.startSec+fi);if(fo){gain.gain.setValueAtTime(base,clip.startSec+playLength-fo);gain.gain.linearRampToValueAtTime(0,clip.startSec+playLength);}src.connect(gain);if(ctx.createStereoPanner){const pan=ctx.createStereoPanner();pan.pan.value=Math.max(-1,Math.min(1,Number(track.pan)||0));gain.connect(pan);pan.connect(ctx.destination);}else gain.connect(ctx.destination);src.start(clip.startSec,offset,playLength);}
+  const rendered=await ctx.startRendering();const blob=encodeStereoWav(rendered);const safe=(track.name||'Track').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'')||'Track';const fileName='MUSICTOOL-'+safe+'.wav';await deliverAudioFile(blob,fileName);toast('Pista exportada · '+fileName);return true;
+ }catch(e){console.error('Track export:',e);toast(e.message||'No se pudo exportar la pista');return false;}
+}
+function encodeStereoWav(buffer){
+ const left=buffer.getChannelData(0),right=buffer.numberOfChannels>1?buffer.getChannelData(1):left;const out=new ArrayBuffer(44+left.length*4),v=new DataView(out);const str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+ str(0,'RIFF');v.setUint32(4,36+left.length*4,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,buffer.sampleRate,true);v.setUint32(28,buffer.sampleRate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,left.length*4,true);
+ let o=44;for(let i=0;i<left.length;i++){for(const s of [left[i],right[i]]){const n=Math.max(-1,Math.min(1,s));v.setInt16(o,n<0?n*32768:n*32767,true);o+=2;}}return new Blob([out],{type:'audio/wav'});
+}
+async function deliverAudioFile(blob,name){
+ const file=new File([blob],name,{type:'audio/wav'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return;}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
