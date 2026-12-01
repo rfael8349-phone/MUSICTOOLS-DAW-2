@@ -1,0 +1,148 @@
+// Video Studio — synchronized camera + backing track + external USB audio input.
+import { toast } from './transport.js';
+
+const $ = (id) => document.getElementById(id);
+let host, cameraStream, inputStream, audioContext, inputGain, trackGain, mixDestination;
+let mediaRecorder, chunks = [], currentTrackUrl = null, audioSource = null, recordingUrl = null;
+let tracks = [], selectedTrack = -1, facing = 'environment', isRecording = false;
+
+const make = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; };
+const stopStream = (s) => { if(s) s.getTracks().forEach(t=>t.stop()); };
+const fmt = (n) => { if(!Number.isFinite(n))return '00:00'; const m=Math.floor(n/60),s=Math.floor(n%60); return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); };
+
+function buildUI(){
+  if(!host)return;
+  host.replaceChildren();
+  const root=make('section','video-studio');
+  const head=make('header','video-studio-head');
+  head.append(make('span','video-studio-kicker','MUSICTOOL · VIDEO STUDIO'),make('h2','','GRABACIÓN MUSICAL'),make('p','','Cámara + pista instrumental + entrada de guitarra o micrófono en una sola toma.'));
+  const status=make('div','vs-status','●  PREPARADO · ACTIVA LA CÁMARA');status.id='vs-status';
+  const layout=make('div','vs-layout');
+  const previewCard=make('section','vs-card vs-preview-card');
+  const previewWrap=make('div','vs-preview-wrap');
+  const preview=make('video','vs-preview');preview.id='vs-preview';preview.autoplay=true;preview.muted=true;preview.playsInline=true;
+  const recBadge=make('span','vs-rec-badge','● REC');recBadge.id='vs-rec-badge';recBadge.hidden=true;
+  const empty=make('div','vs-preview-empty');empty.id='vs-preview-empty';empty.append(make('span','','◉'),make('strong','','VISTA DE CÁMARA'),make('small','','Activa la cámara para encuadrarte'));
+  previewWrap.append(preview,empty,recBadge);
+  const camActions=make('div','vs-actions');
+  const cameraBtn=make('button','vs-btn vs-primary','◉ ACTIVAR CÁMARA');cameraBtn.id='vs-camera';
+  const flipBtn=make('button','vs-btn','⇄ CAMBIAR CÁMARA');flipBtn.id='vs-flip';flipBtn.disabled=true;
+  camActions.append(cameraBtn,flipBtn);
+  previewCard.append(previewWrap,camActions);
+  const controls=make('section','vs-card vs-controls');
+  controls.append(make('h3','','01 · PISTA DE ACOMPAÑAMIENTO'));
+  const fileLabel=make('label','vs-file-label','＋ AÑADIR MP3 / WAV / M4A');fileLabel.htmlFor='vs-files';
+  const files=make('input');files.type='file';files.id='vs-files';files.accept='audio/*,.mp3,.wav,.m4a,.aac,.ogg';files.multiple=true;files.hidden=true;
+  const playlist=make('div','vs-playlist');playlist.id='vs-playlist';
+  const player=make('audio','vs-audio');player.id='vs-audio';player.preload='metadata';player.controls=true;
+  const trackVol=make('label','vs-range-label');trackVol.append(make('span','','VOLUMEN DE PISTA'));const trackRange=make('input');trackRange.type='range';trackRange.min='0';trackRange.max='1.5';trackRange.step='.01';trackRange.value='1';trackRange.id='vs-track-volume';const trackOut=make('output','','100%');trackOut.id='vs-track-out';trackVol.append(trackRange,trackOut);
+  controls.append(fileLabel,files,playlist,player,trackVol,make('div','vs-separator'),make('h3','','02 · ENTRADA DE AUDIO'));
+  const inputSelect=make('select','vs-select');inputSelect.id='vs-input';const defaultInput=make('option','','Micrófono / entrada predeterminada');defaultInput.value='';inputSelect.append(defaultInput);
+  const inputLabel=make('label','vs-field');inputLabel.append(make('span','','INTERFAZ USB / MOOER M1'),inputSelect);
+  const inputActions=make('div','vs-actions');const connectBtn=make('button','vs-btn','↗ CONECTAR ENTRADA');connectBtn.id='vs-connect';const refreshBtn=make('button','vs-btn','↻ DETECTAR');refreshBtn.id='vs-refresh';inputActions.append(connectBtn,refreshBtn);
+  const inputVol=make('label','vs-range-label');inputVol.append(make('span','','NIVEL DE GUITARRA / MICRÓFONO'));const inputRange=make('input');inputRange.type='range';inputRange.min='0';inputRange.max='2';inputRange.step='.01';inputRange.value='1';inputRange.id='vs-input-volume';const inputOut=make('output','','100%');inputOut.id='vs-input-out';inputVol.append(inputRange,inputOut);
+  const note=make('p','vs-note','En iPhone, la entrada MOOER solo aparecerá si iOS la expone como dispositivo de audio USB. La web no puede forzar el reconocimiento del adaptador.');
+  controls.append(inputLabel,inputActions,inputVol,note);
+  const recordCard=make('section','vs-card vs-record-card');recordCard.append(make('h3','','03 · GRABACIÓN FINAL'));
+  const formatRow=make('div','vs-format-row');const formatLabel=make('label','vs-field');formatLabel.append(make('span','','FORMATO DE VÍDEO'));const format=make('select','vs-select');format.id='vs-format';[['auto','Automático (recomendado)'],['mp4','MP4 si el navegador lo admite'],['webm','WebM']].forEach(([v,t])=>{const o=make('option','',t);o.value=v;format.append(o);});formatLabel.append(format);formatRow.append(formatLabel);
+  const recordActions=make('div','vs-record-actions');const rec=make('button','vs-record','●  GRABAR VÍDEO');rec.id='vs-record';const stop=make('button','vs-btn vs-stop','■  DETENER');stop.id='vs-stop';stop.disabled=true;recordActions.append(rec,stop);
+  const result=make('div','vs-result');result.id='vs-result';
+  recordCard.append(formatRow,recordActions,result);
+  layout.append(previewCard,controls);root.append(head,status,layout,recordCard);host.append(root);
+  files.addEventListener('change',()=>addFiles(files.files));
+  cameraBtn.addEventListener('click',()=>cameraStream?stopCamera():startCamera());
+  flipBtn.addEventListener('click',()=>{facing=facing==='environment'?'user':'environment';startCamera();});
+  refreshBtn.addEventListener('click',refreshInputs);
+  connectBtn.addEventListener('click',connectInput);
+  trackRange.addEventListener('input',()=>{trackOut.textContent=Math.round(Number(trackRange.value)*100)+'%';if(trackGain)trackGain.gain.value=Number(trackRange.value);});
+  inputRange.addEventListener('input',()=>{inputOut.textContent=Math.round(Number(inputRange.value)*100)+'%';if(inputGain)inputGain.gain.value=Number(inputRange.value);});
+  rec.addEventListener('click',startVideoRecording);stop.addEventListener('click',stopVideoRecording);
+  player.addEventListener('timeupdate',()=>{const row=playlist.querySelector('.vs-track.active');if(row){const time=row.querySelector('small');if(time)time.textContent=fmt(player.currentTime)+' / '+fmt(player.duration);}});
+  refreshInputs();
+  renderPlaylist();
+}
+
+async function ensureAudio(){
+  if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();mixDestination=audioContext.createMediaStreamDestination();}
+  if(audioContext.state==='suspended')await audioContext.resume();
+  if(!audioSource){audioSource=audioContext.createMediaElementSource($('vs-audio'));trackGain=audioContext.createGain();trackGain.gain.value=Number($('vs-track-volume')?.value||1);audioSource.connect(trackGain);trackGain.connect(mixDestination);trackGain.connect(audioContext.destination);}
+}
+async function startCamera(){
+  try{
+    stopStream(cameraStream);cameraStream=null;
+    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},audio:false});
+    $('vs-preview').srcObject=cameraStream;await $('vs-preview').play().catch(()=>{});
+    $('vs-preview-empty').hidden=true;$('vs-camera').textContent='▣ APAGAR CÁMARA';$('vs-flip').disabled=false;
+    $('vs-status').textContent='●  CÁMARA ACTIVA · '+(facing==='user'?'FRONTAL':'TRASERA');
+  }catch(e){$('vs-status').textContent='NO SE PUDO ACTIVAR LA CÁMARA';toast(e.message||'Permite el acceso a la cámara');}
+}
+function stopCamera(){if(isRecording){toast('Detén la grabación antes de apagar la cámara');return;}stopStream(cameraStream);cameraStream=null;$('vs-preview').srcObject=null;$('vs-preview-empty').hidden=false;$('vs-camera').textContent='◉ ACTIVAR CÁMARA';$('vs-flip').disabled=true;$('vs-status').textContent='●  CÁMARA APAGADA';}
+async function refreshInputs(){
+  const select=$('vs-input');if(!select)return;
+  try{
+    const devices=await navigator.mediaDevices.enumerateDevices();const inputs=devices.filter(d=>d.kind==='audioinput');select.replaceChildren();
+    const d=make('option','','Micrófono / entrada predeterminada');d.value='';select.append(d);
+    inputs.forEach((dev,i)=>{const o=make('option','',dev.label||'Entrada de audio '+(i+1));o.value=dev.deviceId;select.append(o);});
+    $('vs-status').textContent=inputs.length?'●  '+inputs.length+' ENTRADA(S) DISPONIBLE(S) · CÁMARA '+(cameraStream?'ACTIVA':'PENDIENTE'):'●  ACTIVA LA CÁMARA Y CONECTA UNA ENTRADA';
+  }catch(e){console.warn('enumerateDevices',e);}
+}
+async function connectInput(){
+  try{
+    await ensureAudio();stopStream(inputStream);
+    const id=$('vs-input').value;
+    inputStream=await navigator.mediaDevices.getUserMedia({audio:{...(id?{deviceId:{exact:id}}:{}),echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},video:false});
+    const source=audioContext.createMediaStreamSource(inputStream);inputGain=audioContext.createGain();inputGain.gain.value=Number($('vs-input-volume').value);source.connect(inputGain);inputGain.connect(mixDestination);inputGain.connect(audioContext.destination);
+    await refreshInputs();$('vs-status').textContent='●  ENTRADA CONECTADA · '+(inputStream.getAudioTracks()[0]?.label||'AUDIO USB / MICRÓFONO');
+    toast('Entrada de audio conectada');
+  }catch(e){$('vs-status').textContent='NO SE PUDO CONECTAR LA ENTRADA';toast(e.message||'No se pudo acceder a la entrada de audio');}
+}
+function addFiles(fileList){
+  for(const file of Array.from(fileList||[])){if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|m4a|aac|ogg)$/i.test(file.name))continue;tracks.push({name:file.name,file,url:URL.createObjectURL(file)});}
+  renderPlaylist();if(selectedTrack<0&&tracks.length)selectTrack(0);
+}
+function renderPlaylist(){
+  const list=$('vs-playlist');if(!list)return;list.replaceChildren();
+  if(!tracks.length){list.append(make('p','vs-empty','Tu lista está vacía. Importa una pista instrumental.'));return;}
+  tracks.forEach((t,i)=>{const row=make('button','vs-track'+(i===selectedTrack?' active':''));row.type='button';const icon=make('span','vs-track-icon','♫');const meta=make('span','vs-track-meta');meta.append(make('strong','',t.name),make('small','',i===selectedTrack?'SELECCIONADA':'EN LISTA'));row.append(icon,meta);row.addEventListener('click',()=>selectTrack(i));list.append(row);});
+}
+function selectTrack(i){
+  selectedTrack=i;const t=tracks[i];if(!t)return;
+  const player=$('vs-audio');player.pause();if(currentTrackUrl)URL.revokeObjectURL(currentTrackUrl);currentTrackUrl=t.url;player.src=t.url;player.load();
+  renderPlaylist();ensureAudio().catch(console.warn);
+}
+async function startVideoRecording(){
+  if(isRecording)return;
+  if(!cameraStream){toast('Activa primero la cámara');return;}
+  if(!tracks.length){toast('Importa una pista instrumental');return;}
+  try{
+    await ensureAudio();
+    const audio=$('vs-audio');if(!audio.src&&selectedTrack>=0)selectTrack(selectedTrack);
+    if(!audio.src){toast('Selecciona una pista');return;}
+    const mimeCandidates=$('vs-format').value==='mp4'?['video/mp4;codecs=h264,aac','video/mp4']: $('vs-format').value==='webm'?['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=h264,aac','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    const mime=mimeCandidates.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+    if(!window.MediaRecorder||!mime)throw new Error('Este navegador no ofrece un formato de grabación compatible.');
+    await audioContext.resume();audio.currentTime=0;
+    const stream=new MediaStream([...cameraStream.getVideoTracks(),...mixDestination.stream.getAudioTracks()]);
+    chunks=[];mediaRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000,audioBitsPerSecond:192000});
+    mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    mediaRecorder.onstop=()=>finishRecording(mime);
+    mediaRecorder.start(1000);isRecording=true;
+    $('vs-rec').disabled=true;$('vs-stop').disabled=false;$('vs-rec-badge').hidden=false;$('vs-status').textContent='●  GRABANDO · AUDIO Y VÍDEO SINCRONIZADOS';
+    await audio.play();
+  }catch(e){if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();isRecording=false;$('vs-rec').disabled=false;$('vs-stop').disabled=true;toast(e.message||'No se pudo iniciar la grabación');}
+}
+function stopVideoRecording(){if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();if($('vs-audio'))$('vs-audio').pause();isRecording=false;$('vs-rec').disabled=false;$('vs-stop').disabled=true;$('vs-rec-badge').hidden=true;$('vs-status').textContent='●  PROCESANDO VÍDEO…';}
+function finishRecording(mime){
+  const blob=new Blob(chunks,{type:mime});chunks=[];isRecording=false;
+  if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl=URL.createObjectURL(blob);
+  const result=$('vs-result');result.replaceChildren();
+  const title=make('strong','','VÍDEO LISTO · '+(blob.size/1024/1024).toFixed(1)+' MB');
+  const video=make('video','vs-result-video');video.src=recordingUrl;video.controls=true;video.playsInline=true;
+  const link=make('a','vs-download','↓ GUARDAR VÍDEO');link.href=recordingUrl;link.download='MUSICTOOL-Video-'+new Date().toISOString().replace(/[:.]/g,'-')+(mime.includes('mp4')?'.mp4':'.webm');
+  result.append(title,video,link);$('vs-status').textContent='●  GRABACIÓN COMPLETADA';$('vs-rec').disabled=false;$('vs-stop').disabled=true;toast('Vídeo musical preparado para guardar');
+}
+export function mountVideoStudio(target){
+  host=target||$('recording-studio-host');if(!host)return;
+  const old=host.querySelector('.video-studio');if(old)old.remove();
+  buildUI();
+}
