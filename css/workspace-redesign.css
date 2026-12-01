@@ -170,7 +170,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 @media(max-width:699px) and (orientation:landscape){
   :root{--topbar-h:46px;--nav-h:48px;--mt-toolbar-h:40px;--mt-safe-top:env(safe-area-inset-top,0px)}
   #app{padding:0!important;gap:0!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:calc(var(--topbar-h) + var(--mt-safe-top)) 36px minmax(0,1fr) calc(var(--nav-h) + var(--mt-safe-bottom))!important;grid-template-areas:none!important}
-  #topbar{height:calc(var(--topbar-h) + var(--mt-safe-top));padding:var(--mt-safe-top) max(8px,var(--mt-safe-left)) 0 max(8px,var(--mt-safe-right))!important;gap:8px}
+  #topbar{height:calc(var(--topbar-h) + var(--mt-safe-top));padding:var(--mt-safe-top) max(8px,var(--mt-safe-right)) 0 max(8px,var(--mt-safe-left))!important;gap:8px}
   .brand{display:flex!important}.brand-mascot{width:24px;height:24px}.brand-title{font-size:11px;letter-spacing:.5px}.brand-sub{display:none}
   #workspace-switcher{display:none!important}
   .transport{flex:1 1 auto;justify-content:center;gap:3px}
