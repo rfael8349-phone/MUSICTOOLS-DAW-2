@@ -6,7 +6,7 @@ export function newId(prefix = 'id') { return `${prefix}_${Date.now().toString(3
 export const state = {
   projectId:newId('proj'), projectName:'Untitled Project', bpm:DEFAULT_BPM, timeSig:[...DEFAULT_SIG],
   snap:true, zoom:80, selectedTrackId:null, selectedClipId:null, metronome:false,
-  inputGainDb:0, masterVolume:0.9, tracks:[], playhead:0, isPlaying:false, isRecording:false,
+  inputGainDb:0, inputMonitor:false, masterVolume:0.9, tracks:[], playhead:0, isPlaying:false, isRecording:false,
   recordArmedTrackId:null, version:2,
 };
 export function createTrack(kind='audio',name=null) {
