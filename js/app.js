@@ -9,8 +9,6 @@ import { mountStudio, setInstrumentView } from './studio.js';
 import { mountCreative } from './creative.js';
 import { mountLaunchpad } from './launchpad.js';
 import { mountTools } from './tools.js';
-import { mountRecordingStudio } from './recording-studio.js';
-import { mountVideoStudio } from './video-studio.js?v=9.7.0';
 import { mountGearLibrary } from './gear-library.js';
 import { mountWorkspaceToolbars } from './workspace-toolbars-v813.js';
 import { mountNotchLed } from './notch-led.js';
@@ -96,12 +94,12 @@ function wireTransport() {
 }
 
 function wireNavigation() {
-  for (const btn of document.querySelectorAll('.nav-btn')) {
+  for (const btn of document.querySelectorAll('button.nav-btn[data-target]')) {
     btn.addEventListener('click', () => {
       const target = btn.dataset.target;
       document.body.dataset.activeView=target;
       setInstrumentView(target);
-      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('button.nav-btn[data-target]').forEach((b) => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === target));
       if (target === 'playlist') playlist.refreshAll();
       if (target === 'samples') mountSamples();
@@ -109,8 +107,7 @@ function wireNavigation() {
       if (target === 'gear') mountGearLibrary();
       if (target === 'hardware') mountHardwareLink(byId('hardware-link-host'));
       if (target === 'performance') mountPerformanceCenter(byId('performance-center-host'), preloadInstrumentSamples);
-      if (target === 'studio') mountRecordingStudio();
-      if (target === 'video') mountVideoStudio(byId('video-studio-host'));
+
       const more=btn.closest('.workspace-more'); if(more)more.open=false;
     });
   }
@@ -179,8 +176,7 @@ async function boot() {
     mountCreative();
     mountLaunchpad();
     mountTools();
-    mountRecordingStudio();
-    mountVideoStudio(byId('video-studio-host'));
+
     mountGearLibrary();
     playlist.renderMixer();
     mountWorkspaceToolbars();
@@ -198,7 +194,7 @@ async function boot() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=9.8.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
+    navigator.serviceWorker.register('service-worker.js?v=10.0.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
   }
 }
 
