@@ -1,6 +1,6 @@
 /* V9.4 integrated recording desk, MIDI instrument surface and library manager. */
 #view-studio{overflow:hidden!important}
-#recording-studio-host{overflow:auto!important;overscroll-behavior:contain}
+#recording-studio-host{flex:1 1 auto!important;height:auto!important;min-height:0;overflow:auto!important;overscroll-behavior:contain}
 .recording-studio{display:flex;flex-direction:column;gap:12px;width:min(100%,1120px);min-height:100%;margin:0 auto;padding:clamp(10px,2vw,20px)}
 .recording-hero{display:flex;flex-direction:column;gap:4px;padding:4px 2px 12px;border-bottom:1px solid var(--ui-line)}
 .recording-hero h2{margin:0;font-size:clamp(17px,3vw,23px);letter-spacing:.08em}
@@ -38,7 +38,7 @@
 .recording-icon-btn{min-width:36px;min-height:36px;border:1px solid var(--ui-line);border-radius:8px;background:#1a2934;color:var(--ui-text)}
 /* Library as an asset manager, not a long unstructured catalogue. */
 #view-gear{padding:0!important;overflow:hidden!important}
-#view-gear .gear-library{display:flex;flex-direction:column;gap:12px;width:100%;max-width:1280px;height:100%;min-height:0;margin:0 auto;padding:clamp(10px,2vw,20px);overflow:auto}
+#view-gear .gear-library{display:flex;flex-direction:column;gap:12px;width:100%;max-width:1280px;height:auto;flex:1 1 auto;min-height:0;margin:0 auto;padding:clamp(10px,2vw,20px);overflow:auto}
 #view-gear .gear-hero{padding:12px 14px}
 .gear-library-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .gear-library-actions .btn{min-height:38px}
