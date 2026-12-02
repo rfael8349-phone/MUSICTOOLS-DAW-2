@@ -3,6 +3,8 @@ import { state } from './state.js';
 import { updateChannel, playInstrumentNote, stopInstrumentNote, resume } from './audio-engine.js';
 import { saveProject } from './storage.js';
 import { toast } from './transport.js';
+import { preloadInstrumentSamples } from './audio-engine.js';
+import { mountUserLibrary } from './user-library.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls='', value='') => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!==undefined)n.textContent=value; return n; };
@@ -103,6 +105,12 @@ export function mountGearLibrary(){
  const host=$('view-gear');if(!host||host.dataset.mounted)return;host.dataset.mounted='1';
  const shell=el('div','gear-library');
  const hero=el('header','gear-hero');hero.append(el('div','gear-kicker','MUSICTOOL · VIRTUAL HARDWARE'),el('h2','','GEAR LIBRARY'),el('p','','Equipos originales inspirados en técnicas y épocas de estudio. Cada módulo usa procesamiento de audio real; no son réplicas de marcas comerciales.'));
+ const libraryActions=el('div','gear-library-actions');
+ const downloadBank=el('button','btn accent','⇩ DESCARGAR BANCO BASE');
+ downloadBank.type='button';downloadBank.onclick=async()=>{downloadBank.disabled=true;downloadBank.textContent='DESCARGANDO MUESTRAS…';try{const result=await preloadInstrumentSamples();downloadBank.textContent='BANCO DESCARGADO · '+result.ready+'/'+result.total;toast('Banco base preparado para uso sin conexión: '+result.ready+'/'+result.total);}catch(error){downloadBank.textContent='REINTENTAR DESCARGA';toast('No se pudo descargar el banco de muestras');}finally{downloadBank.disabled=false;}};
+ const libraryNote=el('span','gear-midi-status','Descarga manual · se guarda en la caché del dispositivo');
+ libraryActions.append(downloadBank,libraryNote);
+ const userLibraryHost=el('div','user-library-host');mountUserLibrary(userLibraryHost);
  const trackRow=el('div','gear-track-row');const trackLabel=el('label','gear-track-label','PISTA DE DESTINO');
  const trackSelect=el('select','studio-select');trackSelect.setAttribute('aria-label','Pista donde insertar el equipo');
  const refreshTracks=()=>{trackSelect.replaceChildren();state.tracks.forEach(t=>{const o=el('option','',t.name);o.value=t.id;trackSelect.append(o);});trackSelect.value=state.selectedTrackId||state.tracks[0]?.id||'';};
@@ -118,5 +126,5 @@ export function mountGearLibrary(){
  const keyboardHost=el('div','gear-keyboard-host');renderKeyboard(keyboardHost);
  instrumentBox.append(active,midiRow,keyboardHost);
  const catalogHost=el('div','gear-catalog-host');renderCatalog(catalogHost);
- shell.append(hero,trackRow,hint,instrumentBox,el('h3','gear-section-title','RACK DE EQUIPOS'),catalogHost);host.append(shell);
+ shell.append(hero,libraryActions,userLibraryHost,trackRow,hint,instrumentBox,el('h3','gear-section-title','RACK DE EQUIPOS'),catalogHost);host.append(shell);
 }
