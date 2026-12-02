@@ -266,8 +266,9 @@ async function getCachedResponse(url){
  }
  return response;
 }
+const isSynthPatch=type=>['synth','synth-mono','synth-poly','synth-brass','synth-woodwind','synth-strings'].includes(type);
 async function loadInstrumentVoice(type,note,velocity=.8){
- if(type==='synth'||type==='synth-mono'||type==='synth-poly')return {buffer:makeSynthBuffer(note,type),rootNote:Number(note),rate:1,oneShot:false};
+ if(isSynthPatch(type))return {buffer:makeSynthBuffer(note,type),rootNote:Number(note),rate:1,oneShot:false};
  const def=resolveSample(type,Number(note),velocity);if(!def?.url)throw new Error('No sample mapped for '+type);
  if(instrumentBuffers.has(def.url))return {...def,buffer:instrumentBuffers.get(def.url),rate:Math.pow(2,(Number(note)-def.rootNote)/12)};
  if(instrumentLoads.has(def.url)){
@@ -282,24 +283,33 @@ async function loadInstrumentVoice(type,note,velocity=.8){
  finally{instrumentLoads.delete(def.url);}
 }
 function getCachedInstrumentVoice(type,note,velocity=.8){
- if(type==='synth'||type==='synth-mono'||type==='synth-poly')return {buffer:makeSynthBuffer(note,type),rate:1,oneShot:false};
+ if(isSynthPatch(type))return {buffer:makeSynthBuffer(note,type),rate:1,oneShot:false};
  const def=resolveSample(type,Number(note),velocity);if(!def||!instrumentBuffers.has(def.url))return null;
  return {...def,buffer:instrumentBuffers.get(def.url),rate:Math.pow(2,(Number(note)-def.rootNote)/12)};
 }
 function makeSynthBuffer(note,patch='synth'){
  const key='synth:'+patch+':'+note;if(instrumentBuffers.has(key))return instrumentBuffers.get(key);
- const frequency=440*Math.pow(2,(Number(note)-69)/12),sr=ctx.sampleRate,length=Math.floor(sr*(patch==='synth-poly'?2.4:1.8));
+ const frequency=440*Math.pow(2,(Number(note)-69)/12),sr=ctx.sampleRate,length=Math.floor(sr*(patch==='synth-poly'||patch==='synth-strings'?2.8:2.1));
  const buffer=ctx.createBuffer(1,length,sr),data=buffer.getChannelData(0);
  for(let i=0;i<length;i++){
-  const t=i/sr,attack=patch==='synth-poly'?.035:.008,release=patch==='synth-poly'?1.15:1.65,env=Math.min(1,t/attack)*Math.exp(-t*release);
-  let wave;
-  if(patch==='synth-poly'){
+  const t=i/sr,attack=patch==='synth-poly'||patch==='synth-strings'?.045:patch==='synth-brass'?.025:.012,release=patch==='synth-poly'||patch==='synth-strings'?.82:patch==='synth-brass'?.72:1.25,env=Math.min(1,t/attack)*Math.exp(-t*release);
+  let wave=0;
+  if(patch==='synth-brass'){
+   for(let h=1;h<=9;h++)wave+=Math.sin(2*Math.PI*frequency*h*t)*Math.exp(-h*.22);
+   wave=Math.tanh(wave*.58);
+  }else if(patch==='synth-woodwind'){
+   wave=Math.sin(2*Math.PI*frequency*t)+.28*Math.sin(2*Math.PI*frequency*3*t)+.09*Math.sin(2*Math.PI*frequency*5*t);
+  }else if(patch==='synth-strings'){
+   wave=Math.sin(2*Math.PI*frequency*t)+.36*Math.sin(2*Math.PI*frequency*2.01*t)+.18*Math.sin(2*Math.PI*frequency*3.99*t)+.08*Math.sin(2*Math.PI*frequency*5.98*t);
+   wave*=.88+.12*Math.sin(2*Math.PI*5.2*t);
+  }else if(patch==='synth-poly'){
    wave=Math.sin(2*Math.PI*frequency*t)+.42*Math.sin(2*Math.PI*frequency*2.003*t)+.2*Math.sin(2*Math.PI*frequency*3*t)+.08*Math.sin(2*Math.PI*frequency*4*t);
   }else{
-   wave=0;for(let h=1;h<=8;h++)wave+=Math.sin(2*Math.PI*frequency*h*t)/h;
+   for(let h=1;h<=8;h++)wave+=Math.sin(2*Math.PI*frequency*h*t)/h;
    wave=wave*.52+.18*Math.sin(2*Math.PI*frequency*.5*t);
   }
-  data[i]=wave*env*(patch==='synth-poly'?.19:.14);
+  const level=patch==='synth-brass'?.105:patch==='synth-woodwind'?.16:patch==='synth-strings'?.13:patch==='synth-poly'?.19:.14;
+  data[i]=wave*env*level;
  }
  instrumentBuffers.set(key,buffer);return buffer;
 }
