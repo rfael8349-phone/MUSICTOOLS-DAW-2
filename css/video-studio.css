@@ -132,10 +132,7 @@
 #view-video .vs-result-video{max-height:55vh}
 @media(min-width:900px){
  #view-video .vs-preview-wrap{height:min(62vh,680px)}
- #view-video .vs-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
- #view-video .vs-controls>h3:first-child{grid-column:1/-1}
- #view-video .vs-controls>.vs-separator{grid-column:1/-1}
- #view-video .vs-controls>.vs-device-manager{grid-column:1/-1}
+ #view-video .vs-controls{grid-template-columns:minmax(0,1fr);column-gap:0}
 }
 @media(orientation:landscape) and (max-height:600px){
  #view-video .video-studio{padding:7px;gap:7px}
