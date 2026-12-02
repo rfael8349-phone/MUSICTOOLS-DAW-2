@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="css/visual-system-v93.css?v=9.4.0" />
 <link rel="stylesheet" href="css/instrument-workbench-v94.css?v=9.4.0" />
 <link rel="stylesheet" href="css/studio-workspace-v10.css?v=10.0.0" />
+<link rel="stylesheet" href="css/midi-track-controls-v101.css?v=10.1.0" />
 </head>
 <body data-active-view="playlist">
 <div id="app">
@@ -77,6 +78,7 @@
       <div class="playlist-toolbar">
         <button class="btn accent" id="btn-add-track" title="Añadir pista" aria-label="Añadir pista">＋</button>
         <button class="btn" id="btn-add-audio-track" title="Añadir pista de audio" aria-label="Añadir pista de audio">♫</button>
+        <label class="instrument-add-control"><select id="new-instrument-type" aria-label="Elegir instrumento para nueva pista"><option value="piano">Piano</option><option value="guitar">Guitarra eléctrica</option><option value="acoustic">Guitarra acústica</option><option value="bass">Bajo</option><option value="synth">Sintetizador</option></select><button class="btn accent" id="btn-add-instrument-track" type="button" aria-label="Añadir pista MIDI" title="Crear pista MIDI con el instrumento elegido">＋ INSTRUMENTO</button></label>
         <details class="edit-tools-menu">
           <summary class="compact-toggle" aria-label="Herramientas de edición">✂ EDITAR</summary>
           <div class="edit-tools-panel">
