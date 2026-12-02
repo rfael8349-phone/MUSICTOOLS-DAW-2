@@ -283,7 +283,6 @@ function renderSyncedTimeline(result,parts,stamp){
   panel.append(make('h3','','04 · EDICIÓN MULTIPISTA SINCRONIZADA'));
   panel.append(make('p','vs-timeline-help','Un solo cabezal controla las tres pistas. Marca entrada y salida para crear una decisión de corte común o desactiva una pista para editarla por separado. Los originales se conservan.'));
   const media={},urls={},enabled={video:true,instrument:true,backing:true},durations={};
-  const mediaStage=make('div','vs-timeline-stage');
   const videoWrap=make('div','vs-timeline-video-wrap');
   const transport=make('div','vs-timeline-transport');
   const play=make('button','vs-btn vs-timeline-play','▶ REPRODUCIR TODO');play.type='button';
@@ -296,7 +295,7 @@ function renderSyncedTimeline(result,parts,stamp){
   const rangeBar=make('div','vs-timeline-range');
   const inBtn=make('button','vs-btn','⌜ MARCAR IN');inBtn.type='button';
   const outBtn=make('button','vs-btn','MARCAR OUT ⌟');outBtn.type='button';
-  const cutBtn=make('button','vs-btn vs-primary','✂ APLICAR CORTE A PISTAS ACTIVAS');cutBtn.type='button';
+  const cutBtn=make('button','vs-btn vs-primary','✂ AÑADIR CORTE A LISTA');cutBtn.type='button';
   const exportBtn=make('button','vs-btn','↓ EXPORTAR EDICIÓN JSON');exportBtn.type='button';
   const inOut=make('output','vs-timeline-selection','Selección: —');
   rangeBar.append(inBtn,outBtn,cutBtn,exportBtn,inOut);
@@ -324,7 +323,7 @@ function renderSyncedTimeline(result,parts,stamp){
     toast('Corte añadido a la lista de edición · originales intactos');
   };
   exportBtn.onclick=()=>{
-    const project={application:'MUSICTOOL',type:'synchronized-edit-decision-list',version:1,sourceRecording:stamp,timebase:'seconds',durationSec:duration,tracks:lanes.map(key=>({id:key,source:'MUSICTOOL-'+key+'-'+stamp})),edits:editDecisions};
+    const project={application:'MUSICTOOL',type:'synchronized-edit-decision-list',version:1,sourceRecording:stamp,timebase:'seconds',durationSec:duration,tracks:lanes.map(key=>({id:key,source:'MUSICTOOL-'+key+'-'+stamp+'.'+(parts[key].mime?.includes('mp4')?(key==='video'?'mp4':'m4a'):'webm')})),edits:editDecisions};
     const url=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}));
     const a=make('a','vs-download','DESCARGAR MUSICTOOL EDIT JSON');a.href=url;a.download='MUSICTOOL-edit-'+stamp+'.json';panel.append(a);
   };
@@ -347,7 +346,7 @@ function renderSyncedTimeline(result,parts,stamp){
     el.addEventListener('ended',()=>{if(playing){const remaining=lanes.some(name=>enabled[name]&&media[name]&&!media[name].ended&&!media[name].paused);if(!remaining)stopAll();}});
     media[key]=el;laneList.append(row);
   }
-  panel.append(mediaStage,transport,ruler,rangeBar,laneList);
+  panel.append(transport,ruler,rangeBar,laneList);
   result.append(panel);
 }
 function finishRecording(){
