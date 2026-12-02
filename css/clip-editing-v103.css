@@ -1,0 +1,9 @@
+/* V10.3 — tactile, non-destructive clip trim handles */
+.clip{position:absolute;overflow:hidden}
+.clip-edge{position:absolute;z-index:5;top:0;bottom:0;width:10px;min-width:10px;padding:0;border:0;border-radius:0;background:linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,.08));opacity:.72;touch-action:none;cursor:ew-resize}
+.clip-edge-left{left:0;border-right:1px solid rgba(255,255,255,.48)}
+.clip-edge-right{right:0;border-left:1px solid rgba(255,255,255,.48);background:linear-gradient(270deg,rgba(255,255,255,.34),rgba(255,255,255,.08))}
+.clip-edge:active,.clip-edge:focus-visible{opacity:1;background:rgba(255,255,255,.5);outline:1px solid rgba(255,255,255,.8);outline-offset:-2px}
+.clip.dragging{user-select:none}
+@media(hover:hover){.clip-edge{opacity:0}.clip:hover .clip-edge,.clip.selected .clip-edge{opacity:.82}}
+@media(max-width:699px){.clip-edge{width:12px;min-width:12px;opacity:.82}}
