@@ -14,6 +14,7 @@ import { mountWorkspaceToolbars } from './workspace-toolbars-v813.js';
 import { mountNotchLed } from './notch-led.js';
 import { initCloseControls } from './ui-close-v9.js';
 import { mountHardwareLink } from './hardware-link.js';
+import { mountRecordingWorkspace } from './recording-workspace-v102.js';
 import { applyPerformanceMode, mountPerformanceCenter, shouldPreloadSamples, getEffectivePerformanceMode } from './performance-manager.js';
 
 const byId = (id) => document.getElementById(id);
@@ -172,6 +173,7 @@ async function boot() {
   try {
     syncUI();
     playlist.mount();
+    mountRecordingWorkspace();
     mountStudio();
     mountCreative();
     mountLaunchpad();

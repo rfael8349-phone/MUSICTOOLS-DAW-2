@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="css/instrument-workbench-v94.css?v=9.4.0" />
 <link rel="stylesheet" href="css/studio-workspace-v10.css?v=10.0.0" />
 <link rel="stylesheet" href="css/midi-track-controls-v101.css?v=10.1.0" />
+<link rel="stylesheet" href="css/recording-workspace-v102.css?v=10.2.0" />
 </head>
 <body data-active-view="playlist">
 <div id="app">
@@ -75,6 +76,21 @@
 
     <!-- PLAYLIST -->
     <section class="view active" id="view-playlist" data-view="playlist">
+            <section class="recording-workspace" aria-label="Entradas y grabación">
+        <div class="recording-workspace-head">
+          <div><span class="recording-kicker">AUDIO WORKSPACE</span><strong>MESA DE GRABACIÓN</strong><small id="recording-target-name">Selecciona una pista de audio</small></div>
+          <div class="recording-actions"><button class="recording-arm" id="workspace-arm-track" type="button">ARMAR PISTA</button><span class="recording-state" id="workspace-record-state">LISTO</span></div>
+        </div>
+        <div class="recording-workspace-controls">
+          <label class="recording-device-control">ENTRADA FÍSICA<select id="workspace-input-device" aria-label="Entrada física de audio"><option value="">Entrada predeterminada</option></select></label>
+          <button class="recording-detect" id="workspace-detect-inputs" type="button">DETECTAR ENTRADAS</button>
+          <label class="recording-monitor"><input id="workspace-monitor" type="checkbox" /> MONITORIZAR</label>
+          <div class="recording-meter-wrap"><span>NIVEL DE ENTRADA</span><div class="recording-meter" role="meter" aria-label="Nivel de entrada" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60"><i id="workspace-input-meter"></i></div><output id="workspace-input-db">−∞ dB</output></div>
+          <label class="recording-new-track">NUEVA PISTA<select id="workspace-track-role"><option value="voice">Voz / Micrófono</option><option value="guitar">Guitarra</option><option value="bass">Bajo</option><option value="keyboard">Teclado</option><option value="drum-mic">Micrófono batería</option><option value="line">Entrada de línea</option></select></label>
+          <button class="recording-add-track" id="workspace-add-audio-track" type="button">＋ PISTA DE AUDIO</button>
+        </div>
+        <p class="recording-hint">Conecta tu micrófono o instrumento, elige la entrada y arma la pista seleccionada. Pulsa REC en el transporte superior para grabar.</p>
+      </section>
       <div class="playlist-toolbar">
         <button class="btn accent" id="btn-add-track" title="Añadir pista" aria-label="Añadir pista">＋</button>
         <button class="btn" id="btn-add-audio-track" title="Añadir pista de audio" aria-label="Añadir pista de audio">♫</button>
@@ -173,7 +189,7 @@
 
   <!-- WORKSPACE NAVIGATION: one dedicated work area at a time -->
   <nav id="bottomnav" aria-label="Espacios de trabajo">
-    <button class="nav-btn active" data-target="playlist"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M8 5v5M14 10v4M18 10v6"/></svg></span><span class="nav-label">EDITOR</span></button>
+    <button class="nav-btn active" data-target="playlist"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M8 5v5M14 10v4M18 10v6"/></svg></span><span class="nav-label">WORKSPACE</span></button>
     <button class="nav-btn" data-target="mixer"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M10 4v16M16 4v16M22 4v16"/><path d="M2 9h4M8 15h4M14 7h4M20 12h3"/></svg></span><span class="nav-label">MEZCLA</span></button>
     <button class="nav-btn" data-target="studio"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span><span class="nav-label">STUDIO</span></button>
     <a class="nav-btn nav-external" href="https://rfael8349-phone.github.io/MUSICtools-Video/" target="_blank" rel="noopener"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span><span class="nav-label">VIDEO ↗</span></a>
@@ -197,7 +213,7 @@
 
 </div>
 
-<script type="module" src="js/app.js?v=10.0.0"></script>
+<script type="module" src="js/app.js?v=10.2.0"></script>
 <script type="module" src="js/adaptive-studio.js?v=9.5.0"></script>
 <script nomodule>(function(){document.addEventListener("DOMContentLoaded",function(){var app=document.getElementById("app");if(app){app.innerHTML="<main style=\"min-height:100vh;display:grid;place-items:center;padding:24px;background:#10151a;color:#e8f0f3;font:16px sans-serif;text-align:center\"><section style=\"max-width:520px\"><h1>MUSICTOOL · NAVEGADOR ANTIGUO</h1><p>Este navegador no admite los módulos JavaScript necesarios para ejecutar la DAW. Actualiza el navegador o utiliza un dispositivo compatible. Estamos trabajando en una edición ligera para equipos antiguos.</p></section></main>";}});}());</script>
 </body>

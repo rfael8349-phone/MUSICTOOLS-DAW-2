@@ -1,0 +1,64 @@
+/* MUSICtools V10.2 — dedicated recording / physical input workspace */
+.recording-workspace{margin:10px 12px 8px;padding:13px 15px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(145deg,var(--surface, var(--bg-2)),var(--bg-2));box-shadow:0 8px 24px rgba(0,0,0,.12);color:var(--text);display:grid;gap:11px}
+.recording-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.recording-workspace-head>div:first-child{display:grid;gap:3px;min-width:0}
+.recording-kicker{font-size:9px;letter-spacing:.16em;color:var(--accent-strong,var(--cyan));font-weight:800}
+.recording-workspace-head strong{font-size:13px;letter-spacing:.08em;color:var(--cream)}
+.recording-workspace-head small{font-size:11px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recording-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.recording-arm,.recording-detect,.recording-add-track{min-height:34px;padding:7px 11px;border:1px solid var(--border-hi);border-radius:8px;background:var(--surface-sunken,var(--bg));color:var(--text);font-size:10px;font-weight:800;letter-spacing:.04em}
+.recording-arm.is-armed{background:rgba(217,53,53,.16);border-color:var(--red);color:#ff8585}
+.recording-arm:disabled{opacity:.45}
+.recording-state{font:800 9px var(--font-mono);color:var(--green);letter-spacing:.08em}
+.recording-state.is-recording{color:#ff6464;animation:recording-pulse 1s ease-in-out infinite alternate}
+@keyframes recording-pulse{to{opacity:.45}}
+.recording-workspace-controls{display:flex;align-items:end;gap:9px;flex-wrap:wrap}
+.recording-device-control,.recording-new-track{display:grid;gap:5px;min-width:150px;flex:1 1 175px;font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--text-dim)}
+.recording-device-control select,.recording-new-track select{width:100%;height:34px;min-width:0;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:11px}
+.recording-monitor{height:34px;display:flex;align-items:center;gap:7px;padding:0 9px;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);font-size:9px;font-weight:800;white-space:nowrap}
+.recording-monitor input{accent-color:var(--accent);width:16px;height:16px}
+.recording-meter-wrap{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;flex:1 1 145px;min-width:130px}
+.recording-meter-wrap>span{grid-column:1/-1;color:var(--text-dim);font-size:9px;font-weight:800;letter-spacing:.08em}
+.recording-meter{height:9px;overflow:hidden;border-radius:20px;background:#15191e;border:1px solid var(--border)}
+.recording-meter i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#35bd8a 0%,#d4c34d 72%,#e45c51 100%);transition:width .08s linear}
+.recording-meter-wrap output{min-width:48px;text-align:right;font:10px var(--font-mono);color:var(--cyan)}
+.recording-hint{margin:0;color:var(--text-faint,var(--text-dim));font-size:10px;line-height:1.4}
+.recording-detect,.recording-add-track{white-space:nowrap}
+.recording-detect:disabled,.recording-add-track:disabled{opacity:.55}
+@media(max-width:699px){
+ .recording-workspace{margin:7px 7px 6px;padding:10px;border-radius:11px;gap:9px}
+ .recording-workspace-head strong{font-size:11px}
+ .recording-actions{gap:5px}
+ .recording-arm{padding:6px 8px;font-size:9px}
+ .recording-workspace-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+ .recording-device-control{grid-column:1/-1;min-width:0}
+ .recording-detect{grid-column:1/-1;width:100%}
+ .recording-monitor{grid-column:1;grid-row:3}
+ .recording-meter-wrap{grid-column:2;grid-row:3;min-width:105px}
+ .recording-new-track{grid-column:1/-1;min-width:0}
+ .recording-add-track{grid-column:1/-1;width:100%}
+ .recording-hint{font-size:9px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .recording-workspace{padding:7px 10px;gap:6px}
+ .recording-workspace-controls{gap:6px}
+ .recording-hint{display:none}
+}
+
+/* The editor is a vertical work surface: input dock, edit toolbar, then timeline.
+   This avoids the old absolute timeline overlapping the new recording controls. */
+#view-playlist.view.active{display:flex;flex-direction:column;min-height:0}
+#view-playlist>.recording-workspace,#view-playlist>.playlist-toolbar{position:relative;flex:0 0 auto}
+#view-playlist>.playlist-body{position:relative;inset:auto;top:auto;left:auto;right:auto;bottom:auto;flex:1 1 auto;min-height:0}
+@media(max-width:699px){
+ #view-playlist>.recording-workspace{flex-shrink:0}
+ #view-playlist>.playlist-toolbar{flex-shrink:0}
+ #view-playlist>.playlist-body{flex:1 1 0;min-height:0}
+ .recording-workspace-controls{grid-template-columns:minmax(0,1fr) auto}
+ .recording-device-control{grid-column:1;grid-row:1;min-width:0}
+ .recording-detect{grid-column:2;grid-row:1;width:auto;align-self:end}
+ .recording-monitor{grid-column:1;grid-row:2}
+ .recording-meter-wrap{grid-column:2;grid-row:2;min-width:105px}
+ .recording-new-track{grid-column:1;grid-row:3;min-width:0}
+ .recording-add-track{grid-column:2;grid-row:3;width:auto;align-self:end}
+}
