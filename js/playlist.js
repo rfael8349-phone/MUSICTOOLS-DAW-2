@@ -182,6 +182,7 @@ function renderTrackHeader(track) {
     e.stopPropagation();
     track.mute = !track.mute;
     muteBtn.classList.toggle('on', track.mute);
+    updateChannel(track);
     saveProject();
   };
   const soloBtn = mkToggle('S', 'solo', track.solo);
@@ -189,6 +190,7 @@ function renderTrackHeader(track) {
     e.stopPropagation();
     track.solo = !track.solo;
     soloBtn.classList.toggle('on', track.solo);
+    updateChannel(track);
     saveProject();
   };
   const recBtn = mkToggle('●', 'rec', track.armed);
