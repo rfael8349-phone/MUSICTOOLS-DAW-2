@@ -15,7 +15,7 @@ body{transition:background-color var(--motion-ui) ease,color var(--motion-ui) ea
 #device-tools{display:flex;align-items:center;gap:6px;padding:5px 9px;background:var(--bg-2);border-bottom:1px solid var(--border);font-size:11px;overflow:auto}
 #device-tools .device-status{white-space:nowrap;color:var(--text-dim)}
 #device-tools button{white-space:nowrap}
-#precision-cursor{position:fixed;z-index:5000;width:34px;height:34px;border:1.5px solid var(--cyan);border-radius:50%;background:color-mix(in srgb,var(--cyan) 13%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--cyan) 8%,transparent),0 0 16px color-mix(in srgb,var(--cyan) 35%,transparent);pointer-events:none;transform:translate(-50%,-50%);display:none}
+#precision-cursor{position:fixed;left:0;top:0;z-index:5000;width:34px;height:34px;border:1.5px solid var(--cyan);border-radius:50%;background:color-mix(in srgb,var(--cyan) 13%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--cyan) 8%,transparent),0 0 16px color-mix(in srgb,var(--cyan) 35%,transparent);pointer-events:none;transform:translate3d(-100px,-100px,0) translate(-50%,-50%);will-change:transform;contain:layout paint;display:none}
 #precision-cursor:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;background:var(--cyan);border-radius:50%;transform:translate(-50%,-50%)}
 body.precision-active #precision-cursor{display:block}
 body[data-workspace="tablet"] #app{--nav-h:58px}

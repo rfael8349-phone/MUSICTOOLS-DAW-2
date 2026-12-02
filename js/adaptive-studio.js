@@ -23,7 +23,7 @@ midiButton.addEventListener('click',async()=>{if(!navigator.requestMIDIAccess){s
 audioButton.addEventListener('click',async()=>{if(!navigator.mediaDevices?.getUserMedia){status.textContent='Entrada de audio no disponible en este navegador.';return;}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const names=stream.getAudioTracks().map(t=>t.label||'Entrada de audio');stream.getTracks().forEach(t=>t.stop());status.textContent='Entrada de audio autorizada: '+names.join(', ')+'. Selecciona la entrada en el canal de grabación.';}catch(e){status.textContent='No se pudo autorizar la entrada. Revisa los permisos del micrófono.';}});
 const cursor=document.createElement('div');cursor.id='precision-cursor';cursor.setAttribute('aria-hidden','true');document.body.append(cursor);
 let holdTimer=null,precision=false,lastPoint=null;
-function showCursor(x,y){cursor.style.left=x+'px';cursor.style.top=y+'px';document.body.classList.add('precision-active');precision=true;}
+function showCursor(x,y){cursor.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';document.body.classList.add('precision-active');precision=true;}
 function hideCursor(){document.body.classList.remove('precision-active');precision=false;}
 document.addEventListener('pointermove',e=>{if(e.pointerType==='pen'&&e.buttons===0){showCursor(e.clientX,e.clientY);return;}if(precision&&e.pointerType==='touch')showCursor(e.clientX,e.clientY);},{passive:true});
 document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;lastPoint={x:e.clientX,y:e.clientY};clearTimeout(holdTimer);holdTimer=setTimeout(()=>showCursor(lastPoint.x,lastPoint.y),380);},{passive:true});
