@@ -379,56 +379,72 @@ function renderClip(track, clip) {
     el.appendChild(canvas);
   }
 
-  // Tap selects and opens editing actions; drag moves the clip.
-  let drag = null;
-  el.addEventListener('pointerdown', (e) => {
+  // Drag the clip to move it; edge handles trim audio non-destructively.
+  const leftEdge=document.createElement('button');
+  leftEdge.type='button';leftEdge.className='clip-edge clip-edge-left';
+  leftEdge.setAttribute('aria-label','Recortar inicio del clip');leftEdge.title='Arrastrar para recortar inicio';
+  const rightEdge=document.createElement('button');
+  rightEdge.type='button';rightEdge.className='clip-edge clip-edge-right';
+  rightEdge.setAttribute('aria-label','Recortar final del clip');rightEdge.title='Arrastrar para recortar final';
+  if(clip.kind==='audio'&&clip.audioBuffer){el.append(leftEdge,rightEdge);}
+  let drag=null;
+  const beatStep=()=>{const beat=(60/state.bpm)*(4/(Number(state.timeSig?.[1])||4));return beat/4;};
+  const snapTime=(value)=>state.snap?Math.round(value/beatStep())*beatStep():value;
+  el.addEventListener('pointerdown',(e)=>{
     e.stopPropagation();
-    state.selectedClipId = clip.id;
-    state.selectedTrackId = track.id;
-    drag = { startX: e.clientX, startClipStart: clip.startSec, moved: false, pointerId: e.pointerId, targetTrackId: track.id };
-    try { el.setPointerCapture(e.pointerId); } catch {}
+    const edge=e.target.closest('.clip-edge');
+    const mode=edge?.classList.contains('clip-edge-left')?'trim-left':edge?'trim-right':'move';
+    state.selectedClipId=clip.id;state.selectedTrackId=track.id;
+    drag={mode,startX:e.clientX,originalStart:clip.startSec,originalLength:clip.lengthSec,originalOffset:Number(clip.sourceOffsetSec)||0,pointerId:e.pointerId,targetTrackId:track.id,moved:false};
+    try{el.setPointerCapture(e.pointerId);}catch{}
   });
-  el.addEventListener('pointermove', (e) => {
-    if (!drag || drag.pointerId !== e.pointerId) return;
-    const dx = e.clientX - drag.startX;
-    if (Math.abs(dx) > 5 && !drag.moved) { drag.moved = true; pushHistory(); el.classList.add('dragging'); }
-    if (!drag.moved) return;
-    let newStart = drag.startClipStart + dx / PX_PER_SEC();
-    if (state.snap) {
-      const beatSec = (60 / state.bpm) * (4 / (Number(state.timeSig?.[1]) || 4));
-      newStart = Math.round(newStart / (beatSec / 4)) * (beatSec / 4);
+  el.addEventListener('pointermove',(e)=>{
+    if(!drag||drag.pointerId!==e.pointerId)return;
+    const dx=e.clientX-drag.startX;
+    if(Math.abs(dx)>4&&!drag.moved){drag.moved=true;pushHistory();el.classList.add('dragging');}
+    if(!drag.moved)return;
+    let delta=dx/PX_PER_SEC();
+    if(drag.mode==='move'){
+      let next=snapTime(drag.originalStart+delta);
+      clip.startSec=Math.max(0,next);
+      el.style.left=(clip.startSec*PX_PER_SEC())+'px';
+      const under=document.elementFromPoint(e.clientX,e.clientY)?.closest('.track-lane');
+      if(under?.dataset.id)drag.targetTrackId=under.dataset.id;
+      return;
     }
-    clip.startSec = Math.max(0, newStart);
-    el.style.left = (clip.startSec * PX_PER_SEC()) + 'px';
-    const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('.track-lane');
-    if (under?.dataset.id) drag.targetTrackId = under.dataset.id;
+    const minLength=.05;
+    if(drag.mode==='trim-left'){
+      delta=snapTime(drag.originalStart+delta)-drag.originalStart;
+      const maxTrim=Math.max(0,drag.originalLength-minLength);
+      const trim=Math.max(-drag.originalOffset,Math.min(maxTrim,delta));
+      clip.startSec=drag.originalStart+trim;
+      clip.sourceOffsetSec=drag.originalOffset+trim;
+      clip.lengthSec=drag.originalLength-trim;
+    }else{
+      const proposed=snapTime(drag.originalLength+delta);
+      const maxLength=Math.max(minLength,clip.audioBuffer.duration-drag.originalOffset);
+      clip.lengthSec=Math.max(minLength,Math.min(maxLength,proposed));
+    }
+    el.style.left=(clip.startSec*PX_PER_SEC())+'px';
+    el.style.width=(clip.lengthSec*PX_PER_SEC())+'px';
   });
-  const finishDrag = (e) => {
-    if (!drag || drag.pointerId !== e.pointerId) return;
-    const moved = drag.moved;
-    const destinationId = drag.targetTrackId;
-    drag = null;
-    el.classList.remove('dragging');
-    if (moved) {
-      const destination = findTrack(destinationId) || track;
-      if (destination.id !== track.id) {
-        const source = findTrack(track.id);
-        if (source) source.clips = source.clips.filter(c => c.id !== clip.id);
-        destination.clips.push(clip);
-        state.selectedTrackId = destination.id;
+  const finishDrag=(e)=>{
+    if(!drag||drag.pointerId!==e.pointerId)return;
+    const finished=drag;drag=null;el.classList.remove('dragging');
+    if(finished.moved){
+      if(finished.mode==='move'){
+        const destination=findTrack(finished.targetTrackId)||track;
+        if(destination.id!==track.id){const source=findTrack(track.id);if(source)source.clips=source.clips.filter(c=>c.id!==clip.id);destination.clips.push(clip);state.selectedTrackId=destination.id;}
       }
-      state.selectedClipId = clip.id;
-      saveProject().catch(console.error);
-      refreshAll();
-    } else {
-      state.selectedTrackId = track.id;
-      state.selectedClipId = clip.id;
-      updateEditToolbar();
-      showClipMenu(track, clip);
+      state.selectedClipId=clip.id;
+      refreshAll();saveProject().catch(console.error);
+      toast(finished.mode==='move'?'Clip movido':finished.mode==='trim-left'?'Inicio recortado':'Final recortado');
+    }else{
+      state.selectedTrackId=track.id;state.selectedClipId=clip.id;updateEditToolbar();showClipMenu(track,clip);
     }
   };
-  el.addEventListener('pointerup', finishDrag);
-  el.addEventListener('pointercancel', () => { drag = null; el.classList.remove('dragging'); });
+  el.addEventListener('pointerup',finishDrag);
+  el.addEventListener('pointercancel',()=>{if(drag){clip.startSec=drag.originalStart;clip.lengthSec=drag.originalLength;clip.sourceOffsetSec=drag.originalOffset;drag=null;refreshAll();}el.classList.remove('dragging');});
 
   return el;
 }
