@@ -275,6 +275,81 @@ function stopVideoRecording(){
   isRecording=false;$('vs-rec').disabled=false;$('vs-stop').disabled=true;$('vs-rec-badge').hidden=true;
   $('vs-status').textContent='●  FINALIZANDO PISTAS…';
 }
+
+function renderSyncedTimeline(result,parts,stamp){
+  const lanes=['video','instrument','backing'].filter(key=>parts[key]?.blob?.size);
+  if(!lanes.length)return;
+  const panel=make('section','vs-timeline-editor');
+  panel.append(make('h3','','04 · EDICIÓN MULTIPISTA SINCRONIZADA'));
+  panel.append(make('p','vs-timeline-help','Un solo cabezal controla las tres pistas. Marca entrada y salida para crear una decisión de corte común o desactiva una pista para editarla por separado. Los originales se conservan.'));
+  const media={},urls={},enabled={video:true,instrument:true,backing:true},durations={};
+  const mediaStage=make('div','vs-timeline-stage');
+  const videoWrap=make('div','vs-timeline-video-wrap');
+  const transport=make('div','vs-timeline-transport');
+  const play=make('button','vs-btn vs-timeline-play','▶ REPRODUCIR TODO');play.type='button';
+  const stop=make('button','vs-btn','■ DETENER');stop.type='button';
+  const time=make('output','vs-timeline-time','00:00.000');
+  transport.append(play,stop,time);
+  const ruler=make('div','vs-timeline-ruler');
+  const seek=make('input','vs-timeline-seek');seek.type='range';seek.min='0';seek.max='1';seek.step='.01';seek.value='0';seek.setAttribute('aria-label','Cabezal de reproducción compartido');
+  ruler.append(seek);
+  const rangeBar=make('div','vs-timeline-range');
+  const inBtn=make('button','vs-btn','⌜ MARCAR IN');inBtn.type='button';
+  const outBtn=make('button','vs-btn','MARCAR OUT ⌟');outBtn.type='button';
+  const cutBtn=make('button','vs-btn vs-primary','✂ APLICAR CORTE A PISTAS ACTIVAS');cutBtn.type='button';
+  const exportBtn=make('button','vs-btn','↓ EXPORTAR EDICIÓN JSON');exportBtn.type='button';
+  const inOut=make('output','vs-timeline-selection','Selección: —');
+  rangeBar.append(inBtn,outBtn,cutBtn,exportBtn,inOut);
+  const laneList=make('div','vs-timeline-lanes');
+  const editDecisions=[];
+  let playhead=0,rangeIn=null,rangeOut=null,raf=0,duration=1,playing=false;
+  const fmtTime=value=>{const n=Math.max(0,Number(value)||0),m=Math.floor(n/60),sec=Math.floor(n%60),ms=Math.floor((n-Math.floor(n))*1000);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'.'+String(ms).padStart(3,'0');};
+  const refreshRange=()=>{inOut.textContent=rangeIn===null||rangeOut===null?'Selección: —':'Selección: '+fmtTime(Math.min(rangeIn,rangeOut))+' → '+fmtTime(Math.max(rangeIn,rangeOut));};
+  const updateTime=()=>{time.textContent=fmtTime(playhead);seek.value=String(playhead);};
+  const stopAll=()=>{playing=false;if(raf)cancelAnimationFrame(raf);raf=0;Object.values(media).forEach(el=>{try{el.pause();}catch{}});play.textContent='▶ REPRODUCIR TODO';};
+  const syncTo=value=>{playhead=Math.max(0,Math.min(duration,Number(value)||0));for(const key of lanes){const el=media[key];if(!el||!Number.isFinite(el.duration))continue;const target=Math.min(playhead,Math.max(0,el.duration-.03));if(Math.abs(el.currentTime-target)>.04){try{el.currentTime=target;}catch{}}}updateTime();};
+  const tick=()=>{if(!playing)return;const master=media.video||media.instrument||media.backing;if(master&&!master.paused&&Number.isFinite(master.currentTime)){playhead=master.currentTime;for(const key of lanes){const el=media[key];if(!el||el===master||!enabled[key]||el.paused)continue;if(Math.abs(el.currentTime-playhead)>.12){try{el.currentTime=playhead;}catch{}}}}updateTime();if(playhead>=duration-.04){stopAll();return;}raf=requestAnimationFrame(tick);};
+  const startAll=async()=>{if(playing){stopAll();return;}syncTo(playhead);const tasks=lanes.filter(key=>enabled[key]).map(key=>{const el=media[key];if(!el)return Promise.resolve();try{return el.play();}catch(error){return Promise.reject(error);}});try{await Promise.all(tasks);playing=true;play.textContent='Ⅱ PAUSAR';raf=requestAnimationFrame(tick);}catch(error){stopAll();toast('No se pudieron reproducir todas las pistas en sincronía.');}};
+  play.onclick=startAll;stop.onclick=()=>stopAll();seek.addEventListener('input',()=>{stopAll();syncTo(seek.value);});
+  inBtn.onclick=()=>{rangeIn=playhead;refreshRange();};
+  outBtn.onclick=()=>{rangeOut=playhead;refreshRange();};
+  cutBtn.onclick=()=>{
+    if(rangeIn===null||rangeOut===null||Math.abs(rangeOut-rangeIn)<.01){toast('Marca IN y OUT para definir el corte');return;}
+    const start=Math.min(rangeIn,rangeOut),end=Math.max(rangeIn,rangeOut);
+    const selected=lanes.filter(key=>enabled[key]);
+    if(!selected.length){toast('Activa al menos una pista');return;}
+    editDecisions.push({type:'remove-range',startSec:Number(start.toFixed(3)),endSec:Number(end.toFixed(3)),tracks:selected.slice(),linked:selected.length===lanes.length});
+    const marker=make('div','vs-edit-decision','CORTE '+fmtTime(start)+'–'+fmtTime(end)+' · '+selected.join(' + '));
+    panel.insertBefore(marker,laneList);
+    toast('Corte añadido a la lista de edición · originales intactos');
+  };
+  exportBtn.onclick=()=>{
+    const project={application:'MUSICTOOL',type:'synchronized-edit-decision-list',version:1,sourceRecording:stamp,timebase:'seconds',durationSec:duration,tracks:lanes.map(key=>({id:key,source:'MUSICTOOL-'+key+'-'+stamp})),edits:editDecisions};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}));
+    const a=make('a','vs-download','DESCARGAR MUSICTOOL EDIT JSON');a.href=url;a.download='MUSICTOOL-edit-'+stamp+'.json';panel.append(a);
+  };
+  for(const key of lanes){
+    const row=make('div','vs-timeline-lane');
+    const header=make('div','vs-timeline-lane-head');
+    const toggle=make('input');toggle.type='checkbox';toggle.checked=true;toggle.setAttribute('aria-label','Incluir '+key+' en edición vinculada');
+    toggle.addEventListener('change',()=>{enabled[key]=toggle.checked;if(!enabled[key])media[key]?.pause();});
+    header.append(toggle,make('strong','',key==='video'?'VÍDEO':key==='instrument'?'INSTRUMENTO / VOZ':'BACKING TRACK'));
+    const laneInfo=make('small','','CARGANDO DURACIÓN…');header.append(laneInfo);
+    row.append(header);
+    const blob=parts[key].blob;urls[key]=URL.createObjectURL(blob);
+    const el=make(key==='video'?'video':'audio','vs-timeline-media');el.src=urls[key];el.preload='metadata';el.playsInline=true;el.controls=false;el.muted=key==='video';
+    if(key==='video'){videoWrap.append(el);row.append(videoWrap);}else{
+      const volume=make('input');volume.type='range';volume.min='0';volume.max='1';volume.step='.01';volume.value='1';volume.setAttribute('aria-label','Volumen '+key);volume.addEventListener('input',()=>{el.volume=Number(volume.value);});
+      const wave=make('div','vs-timeline-audio-bar');wave.append(make('span','',key==='instrument'?'◖ INPUT STEM':'♫ BACKING STEM'));
+      row.append(wave,volume);
+    }
+    el.addEventListener('loadedmetadata',()=>{durations[key]=Number.isFinite(el.duration)?el.duration:0;laneInfo.textContent=fmtTime(durations[key]);duration=Math.max(1,...Object.values(durations));seek.max=String(duration);syncTo(playhead);});
+    el.addEventListener('ended',()=>{if(playing){const remaining=lanes.some(name=>enabled[name]&&media[name]&&!media[name].ended&&!media[name].paused);if(!remaining)stopAll();}});
+    media[key]=el;laneList.append(row);
+  }
+  panel.append(mediaStage,transport,ruler,rangeBar,laneList);
+  result.append(panel);
+}
 function finishRecording(){
   const result=$('vs-result');result.replaceChildren();
   const stamp=new Date().toISOString().replace(/[:.]/g,'-');
@@ -297,6 +372,7 @@ function finishRecording(){
   const manifestUrl=URL.createObjectURL(manifestBlob);
   const manifestLink=make('a','vs-download','↓ GUARDAR MAPA DE SINCRONÍA');
   manifestLink.href=manifestUrl;manifestLink.download='MUSICTOOL-sync-'+stamp+'.json';result.append(manifestLink);
+  renderSyncedTimeline(result,recordingParts,stamp);
   const title=make('strong','','TOMA MULTIPISTA · '+Object.keys(manifest.parts).length+' ARCHIVOS');
   result.prepend(title);
   $('vs-status').textContent='●  PISTAS SEPARADAS · DESCÁRGALAS JUNTO CON EL MAPA DE SINCRONÍA';
