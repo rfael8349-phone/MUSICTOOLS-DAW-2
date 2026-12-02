@@ -298,10 +298,122 @@ function renderSyncedTimeline(result,parts,stamp){
   const outBtn=make('button','vs-btn','MARCAR OUT ⌟');outBtn.type='button';
   const cutBtn=make('button','vs-btn vs-primary','✂ AÑADIR CORTE A LISTA');cutBtn.type='button';
   const exportBtn=make('button','vs-btn','↓ EXPORTAR EDICIÓN JSON');exportBtn.type='button';
+  const renderBtn=make('button','vs-btn vs-primary','▶ RENDERIZAR VÍDEO + AUDIO');renderBtn.type='button';
   const inOut=make('output','vs-timeline-selection','Selección: —');
-  rangeBar.append(inBtn,outBtn,cutBtn,exportBtn,inOut);
+  rangeBar.append(inBtn,outBtn,cutBtn,renderBtn,exportBtn,inOut);
   const laneList=make('div','vs-timeline-lanes');
   const editDecisions=[];
+  const renderStatus=make('output','vs-timeline-selection','El render final se genera en WebM si el navegador lo admite.');
+  let renderAudioContext=null,renderAudioSources={};
+  const renderEditedMix=async()=>{
+    if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('Este navegador no permite renderizar vídeo desde el estudio.');return;}
+    if(renderBtn.disabled)return;
+    renderBtn.disabled=true;play.disabled=true;
+    const linkedRaw=editDecisions.filter(e=>e.type==='remove-range'&&e.linked&&lanes.every(k=>e.tracks.includes(k))).sort((a,b)=>a.startSec-b.startSec);
+    const linkedCuts=[];
+    for(const cut of linkedRaw){const prev=linkedCuts[linkedCuts.length-1];if(prev&&cut.startSec<=prev.endSec)prev.endSec=Math.max(prev.endSec,cut.endSec);else linkedCuts.push({...cut});}
+    const partialCuts=editDecisions.filter(e=>e.type==='remove-range'&&!(e.linked&&lanes.every(k=>e.tracks.includes(k))));
+    const totalRemoved=linkedCuts.reduce((sum,e)=>sum+Math.max(0,e.endSec-e.startSec),0);
+    const outputDuration=Math.max(.05,duration-totalRemoved);
+    const toSourceTime=(outTime)=>{
+      let sourceCursor=0,outputCursor=0;
+      for(const cut of linkedCuts){
+        const kept=Math.max(0,cut.startSec-sourceCursor);
+        if(outTime<outputCursor+kept)return sourceCursor+(outTime-outputCursor);
+        outputCursor+=kept;sourceCursor=Math.max(sourceCursor,cut.endSec);
+      }
+      return sourceCursor+(outTime-outputCursor);
+    };
+    const canvas=make('canvas','vs-render-canvas');
+    const sourceVideo=media.video;
+    canvas.width=Math.max(640,Math.min(1920,sourceVideo?.videoWidth||1280));
+    canvas.height=Math.max(360,Math.min(1080,sourceVideo?.videoHeight||720));
+    const ctx=canvas.getContext('2d',{alpha:false});
+    const paint=(sourceTime)=>{
+      ctx.fillStyle='#080b10';ctx.fillRect(0,0,canvas.width,canvas.height);
+      const videoCut=partialCuts.some(e=>e.tracks.includes('video')&&sourceTime>=e.startSec&&sourceTime<e.endSec);
+      if(sourceVideo&&!videoCut&&sourceVideo.readyState>=2&&sourceVideo.videoWidth){
+        const scale=Math.max(canvas.width/sourceVideo.videoWidth,canvas.height/sourceVideo.videoHeight);
+        const w=sourceVideo.videoWidth*scale,h=sourceVideo.videoHeight*scale;
+        ctx.drawImage(sourceVideo,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+      }
+    };
+    let audioDestination=null,gains={},outputStream=null,frame=0,recorderRef=null;
+    try{
+      if(!renderAudioContext)renderAudioContext=new (window.AudioContext||window.webkitAudioContext)();
+      const exportContext=renderAudioContext;
+      audioDestination=exportContext.createMediaStreamDestination();
+      for(const key of lanes.filter(k=>k!=='video')){
+        if(!renderAudioSources[key]){const node=exportContext.createMediaElementSource(media[key]);const gain=exportContext.createGain();gain.gain.value=1;node.connect(gain);renderAudioSources[key]={node,gain};}
+        const gain=renderAudioSources[key].gain;gain.disconnect();gain.connect(audioDestination);gains[key]=gain;
+      }
+      syncTo(0);
+      await Promise.all(lanes.map(k=>media[k]?.play?.().catch(()=>null)));
+      lanes.forEach(k=>media[k]?.pause());
+      await exportContext.resume();
+      outputStream=canvas.captureStream(30);
+      audioDestination.stream.getAudioTracks().forEach(t=>outputStream.addTrack(t));
+      const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+      const recorder=new MediaRecorder(outputStream,mime?{mimeType:mime,videoBitsPerSecond:6000000,audioBitsPerSecond:192000}:undefined);
+      const chunks=[];
+      const stopped=new Promise((resolve,reject)=>{
+        recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
+        recorder.onerror=e=>reject(e.error||new Error('Falló la codificación del vídeo.'));
+        recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||'video/webm'}));
+      });
+      recorderRef=recorder;
+      const started=performance.now();
+      let done=false;
+      const tickRender=()=>{
+        if(done)return;
+        const outTime=Math.min(outputDuration,(performance.now()-started)/1000);
+        const sourceTime=toSourceTime(outTime);
+        paint(sourceTime);
+        for(const key of lanes){
+          if(key==='video')continue;
+          const el=media[key],gain=gains[key];if(!el||!gain)continue;
+          const local=sourceTime-(offsets[key]||0);
+          const cut=partialCuts.some(e=>e.tracks.includes(key)&&sourceTime>=e.startSec&&sourceTime<e.endSec);
+          const active=local>=0&&local<Math.max(0,(durations[key]||0)-.02)&&!cut;
+          gain.gain.setTargetAtTime(active?1:0,exportContext.currentTime,.008);
+          if(active){
+            if(el.paused)el.play().catch(()=>{});
+            if(Math.abs(el.currentTime-local)>.16)try{el.currentTime=Math.max(0,local);}catch{}
+          }else if(!el.paused)el.pause();
+        }
+        if(sourceVideo){
+          const local=sourceTime-(offsets.video||0);
+          if(local>=0&&local<Math.max(0,(durations.video||0)-.02)){
+            if(sourceVideo.paused)sourceVideo.play().catch(()=>{});
+            if(Math.abs(sourceVideo.currentTime-local)>.16)try{sourceVideo.currentTime=Math.max(0,local);}catch{}
+          }else if(!sourceVideo.paused)sourceVideo.pause();
+        }
+        renderStatus.textContent='RENDERIZANDO · '+Math.min(100,Math.round(outTime/outputDuration*100))+'%';
+        if(outTime>=outputDuration){done=true;cancelAnimationFrame(frame);lanes.forEach(k=>media[k]?.pause());recorder.stop();return;}
+        frame=requestAnimationFrame(tickRender);
+      };
+      renderStatus.textContent='PREPARANDO RENDER…';
+      paint(0);recorder.start(250);tickRender();
+      const blob=await stopped;
+      if(!blob.size)throw new Error('El navegador no generó un archivo de vídeo.');
+      const url=URL.createObjectURL(blob);
+      const link=make('a','vs-download','↓ DESCARGAR VÍDEO EDITADO · WEBM');
+      link.href=url;link.download='MUSICTOOL-render-'+stamp+'.webm';panel.insertBefore(link,exportBtn);
+      renderStatus.textContent='RENDER COMPLETADO · '+(blob.size/1024/1024).toFixed(1)+' MB · WEBM';
+      toast('Vídeo y mezcla renderizados correctamente');
+      outputStream.getTracks().forEach(t=>t.stop());
+    }catch(error){
+      renderStatus.textContent='NO SE PUDO COMPLETAR EL RENDER';
+      toast(error.message||'Error durante la exportación');
+      if(frame)cancelAnimationFrame(frame);
+      try{if(recorderRef&&recorderRef.state!=='inactive')recorderRef.stop();}catch{}
+      outputStream?.getTracks?.().forEach(t=>t.stop());
+    }finally{
+      renderBtn.disabled=false;play.disabled=false;
+      lanes.forEach(k=>{if(media[k]){try{media[k].pause();}catch{}}});
+    }
+  };
+  renderBtn.addEventListener('click',renderEditedMix);
   let playhead=0,rangeIn=null,rangeOut=null,raf=0,duration=1,playing=false,clockStart=0,clockOffset=0;
   const fmtTime=value=>{const n=Math.max(0,Number(value)||0),m=Math.floor(n/60),sec=Math.floor(n%60),ms=Math.floor((n-Math.floor(n))*1000);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'.'+String(ms).padStart(3,'0');};
   const refreshRange=()=>{inOut.textContent=rangeIn===null||rangeOut===null?'Selección: —':'Selección: '+fmtTime(Math.min(rangeIn,rangeOut))+' → '+fmtTime(Math.max(rangeIn,rangeOut));};
@@ -347,7 +459,7 @@ function renderSyncedTimeline(result,parts,stamp){
     el.addEventListener('ended',()=>{if(playing){const remaining=lanes.some(name=>enabled[name]&&media[name]&&!media[name].ended&&!media[name].paused);if(!remaining)stopAll();}});
     media[key]=el;laneList.append(row);
   }
-  panel.append(transport,ruler,rangeBar,laneList);
+  panel.append(transport,ruler,rangeBar,renderStatus,laneList);
   result.append(panel);
 }
 function finishRecording(){
