@@ -72,3 +72,12 @@
  .midi-touch-pad{min-height:42px}
  .midi-roll-host{max-height:50dvh}
 }
+
+/* Editor tool palette — clear functional groups instead of a single crowded row. */
+.edit-tools-panel{max-height:min(72dvh,520px)!important;overflow:auto!important;padding:12px!important}
+.edit-tools-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px}
+.edit-tool-group{display:flex;flex-direction:column;gap:7px;min-width:0;padding:10px;border:1px solid #2b3e4a;border-radius:10px;background:#0e1922}
+.edit-tool-group>strong{color:#8fa6b2;font-size:9px;letter-spacing:.13em}
+.edit-tool-group .edit-iconbar{display:flex;flex-wrap:wrap;gap:5px}
+.edit-tool-group .compact-toggle{flex:1 0 36px;min-width:36px;min-height:38px}
+@media(max-width:620px){.edit-tools-layout{grid-template-columns:repeat(2,minmax(0,1fr))}.edit-tool-group{padding:8px}}
