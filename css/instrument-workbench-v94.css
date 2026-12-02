@@ -1,0 +1,74 @@
+/* V9.4 integrated recording desk, MIDI instrument surface and library manager. */
+#view-studio{overflow:hidden!important}
+#recording-studio-host{overflow:auto!important;overscroll-behavior:contain}
+.recording-studio{display:flex;flex-direction:column;gap:12px;width:min(100%,1120px);min-height:100%;margin:0 auto;padding:clamp(10px,2vw,20px)}
+.recording-hero{display:flex;flex-direction:column;gap:4px;padding:4px 2px 12px;border-bottom:1px solid var(--ui-line)}
+.recording-hero h2{margin:0;font-size:clamp(17px,3vw,23px);letter-spacing:.08em}
+.recording-hero p{margin:0;color:var(--ui-muted);font-size:11px;line-height:1.45}
+.recording-card{min-width:0;padding:clamp(10px,1.8vw,16px);border:1px solid var(--ui-line);border-radius:13px;background:linear-gradient(145deg,#17232e,#101821);box-shadow:0 8px 22px #0002}
+.recording-card>h3{margin:0 0 12px;color:#c4d5dc;font-size:11px;letter-spacing:.1em}
+.recording-field{min-width:0}
+.recording-field>span{font-size:9px;color:var(--ui-muted);font-weight:800;letter-spacing:.08em}
+.studio-select{max-width:100%;background:#0b141c!important;border:1px solid #354957!important;border-radius:8px!important;color:var(--ui-text)!important}
+.midi-performance-host{display:grid;gap:10px;min-width:0}
+.midi-performance-card{gap:10px}
+.midi-desk-heading{align-items:center}
+.midi-desk-heading h3{margin:0;font-size:12px}
+.midi-desk-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.midi-desk-controls .studio-select{width:100%;min-height:40px}
+.midi-desk-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.midi-desk-actions>*{min-width:0;flex:auto}
+.midi-touch-instrument{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid #2b414e;border-radius:11px;background:linear-gradient(145deg,#0d1821,#15232d)}
+.midi-touch-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#dce9ed;font-size:10px;letter-spacing:.1em}
+.midi-touch-heading span{color:var(--ui-accent);font-size:9px}
+.midi-octave-controls{display:flex;align-items:center;justify-content:center;gap:12px}
+.midi-octave-controls .btn{width:34px;min-height:30px}
+.midi-octave-controls span{min-width:100px;text-align:center;color:#b9c9d0;font-size:10px;font-weight:800}
+.midi-touch-keys{display:flex;gap:3px;min-width:0;height:clamp(112px,20vh,170px);padding:5px;border:1px solid #30414b;border-radius:9px;background:#081018;overflow-x:auto;overscroll-behavior-x:contain}
+.midi-touch-key{position:relative;display:flex;flex:1 0 25px;align-items:flex-end;justify-content:center;min-width:25px;height:100%;padding:0 0 8px;border:1px solid #aebcc3;border-radius:0 0 5px 5px;background:linear-gradient(#f7faf9,#bdcbd0);color:#29343a;font-size:8px;touch-action:none}
+.midi-touch-key.black{z-index:2;flex:0 0 19px;min-width:19px;height:68%;margin:0 -10px;border-color:#02070b;background:linear-gradient(#52616d,#101820);color:#dce7eb}
+.midi-touch-key.pressed,.midi-touch-pad.pressed{background:#52c7b5;color:#071a18;box-shadow:0 0 14px #52c7b566}
+.midi-touch-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.midi-touch-pad{min-width:0;min-height:clamp(48px,9vh,76px);border:1px solid #39515f;border-radius:9px;background:linear-gradient(145deg,#263b49,#15232e);color:#e1edf0;font-size:9px;font-weight:850;letter-spacing:.05em;touch-action:none}
+.midi-roll-drawer{border:1px solid #344a57!important;border-radius:12px!important;background:#121e28!important}
+.midi-roll-summary{display:block;min-height:46px;padding:14px 14px;color:#d7eee9;font-size:10px}
+.midi-roll-host{padding:10px;max-height:58dvh;overflow:auto}
+.midi-roll-host .midi-editor-panel{min-width:0}
+.recording-edit-tools{display:flex;flex-wrap:wrap;gap:5px}
+.recording-icon-btn{min-width:36px;min-height:36px;border:1px solid var(--ui-line);border-radius:8px;background:#1a2934;color:var(--ui-text)}
+/* Library as an asset manager, not a long unstructured catalogue. */
+#view-gear{padding:0!important;overflow:hidden!important}
+#view-gear .gear-library{display:flex;flex-direction:column;gap:12px;width:100%;max-width:1280px;height:100%;min-height:0;margin:0 auto;padding:clamp(10px,2vw,20px);overflow:auto}
+#view-gear .gear-hero{padding:12px 14px}
+.gear-library-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gear-library-actions .btn{min-height:38px}
+.user-library-panel{display:grid;gap:10px;padding:13px;border:1px solid var(--ui-line);border-radius:12px;background:#111c26}
+.user-library-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.user-library-head h3{margin:0;color:#d9e8ed;font-size:11px;letter-spacing:.1em}
+.user-library-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.user-library-tools input[type=search]{min-width:min(210px,55vw);min-height:36px;padding:7px 10px;border:1px solid #344b58;border-radius:8px;background:#09131b;color:#edf5f7}
+.user-library-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.user-library-item{display:grid;gap:7px;min-width:0;padding:10px;border:1px solid #2e414e;border-radius:9px;background:#17242e}
+.user-library-item strong{overflow-wrap:anywhere;color:#e5eff2;font-size:11px}
+.user-library-item small{color:var(--ui-muted);font-size:9px}
+.user-library-item audio{width:100%;height:34px}
+.user-library-item select{width:100%;min-height:32px}
+.user-library-item-actions{display:flex;gap:6px}
+.user-library-item-actions button{flex:1;min-height:32px}
+.user-library-empty{padding:12px;color:var(--ui-muted);font-size:11px;line-height:1.5}
+@media(max-width:620px){
+ .midi-desk-controls{grid-template-columns:1fr}
+ .midi-desk-actions{grid-template-columns:1fr}
+ .midi-touch-keys{height:118px}
+ #view-gear .gear-library{padding:8px}
+ .user-library-head{align-items:flex-start;flex-direction:column}
+ .user-library-tools{width:100%}.user-library-tools input[type=search]{flex:1;min-width:0}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .recording-studio{gap:7px;padding:7px 10px}
+ .recording-hero{padding-bottom:7px}
+ .midi-touch-instrument{padding:7px}
+ .midi-touch-keys{height:94px}
+ .midi-touch-pad{min-height:42px}
+ .midi-roll-host{max-height:50dvh}
+}
