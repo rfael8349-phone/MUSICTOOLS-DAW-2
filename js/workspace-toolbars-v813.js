@@ -34,12 +34,8 @@ export function mountWorkspaceToolbars(){
    {label:'AÑADIR PISTA',icon:'plus',primary:true,run:()=>$('#btn-add-audio-track')?.click()},
    {label:'ARREGLO',icon:'arrangement',run:()=>NAV('playlist')}
   ]},
-  {target:'pianoroll',title:'COMPOSITOR',subtitle:'Instrumento · interpretación MIDI · edición de notas',icon:'midi',actions:[
-   {label:'GRABAR MIDI',icon:'record',primary:true,run:()=>NAV('studio')},
-   {label:'BATERÍA',icon:'mixer',run:()=>NAV('drummachine')}
-  ]},
   {target:'studio',title:'GRABACIÓN',subtitle:'Entradas de audio · controlador MIDI · tomas',icon:'record',actions:[
-   {label:'COMPOSITOR',icon:'midi',run:()=>NAV('pianoroll')},
+   {label:'PIANO ROLL',icon:'midi',run:()=>{const d=document.querySelector('.midi-roll-drawer');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'nearest'});}}},
    {label:'ARREGLO',icon:'arrangement',run:()=>NAV('playlist')}
   ]},
   {target:'video',title:'VÍDEO',subtitle:'Captura audiovisual · sincronización · exportación',icon:'video',actions:[
@@ -58,6 +54,6 @@ export function mountWorkspaceToolbars(){
  // becomes the single consistent heading while the original heading stays in the DOM.
  document.querySelector('#view-mixer .placeholder-panel>h2')?.setAttribute('hidden','');
  document.querySelector('#view-mixer .placeholder-panel>.muted')?.setAttribute('hidden','');
- document.querySelector('#view-pianoroll .creative-heading')?.setAttribute('hidden','');
+
  document.querySelector('#view-gear .gear-hero')?.setAttribute('hidden','');
 }

@@ -3,6 +3,8 @@ import { state } from './state.js';
 import { updateChannel, playInstrumentNote, stopInstrumentNote, resume } from './audio-engine.js';
 import { saveProject } from './storage.js';
 import { toast } from './transport.js';
+import { preloadInstrumentSamples } from './audio-engine.js';
+import { mountUserLibrary } from './user-library.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls='', value='') => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!==undefined)n.textContent=value; return n; };
@@ -26,9 +28,17 @@ const catalog = [
  {id:'piano-grand',name:'Studio Grand',category:'instruments',instrument:'piano',era:'acoustic',description:'Piano muestreado para arreglos, baladas y capas.',tags:['piano','acoustic']},
  {id:'guitar-clean',name:'Electric Clean',category:'instruments',instrument:'guitar',era:'sampled',description:'Guitarra eléctrica limpia muestreada.',tags:['guitar','clean']},
  {id:'steel-acoustic',name:'Steel Acoustic',category:'instruments',instrument:'acoustic',era:'sampled',description:'Guitarra acústica de cuerdas metálicas muestreada.',tags:['acoustic','strum']},
- {id:'electric-bass',name:'Finger Bass',category:'instruments',instrument:'bass',era:'sampled',description:'Bajo eléctrico muestreado para líneas graves.',tags:['bass','finger']}
+ {id:'electric-bass',name:'Finger Bass',category:'instruments',instrument:'bass',era:'sampled',description:'Bajo eléctrico muestreado para líneas graves.',tags:['bass','finger']},
+ {id:'brass-section',name:'Brass Section',category:'winds',instrument:'synth-brass',era:'virtual',description:'Sección de metales sintética para ataques y acordes potentes.',tags:['trumpet','trombone','brass']},
+ {id:'woodwind-section',name:'Woodwind Ensemble',category:'winds',instrument:'synth-woodwind',era:'virtual',description:'Color de maderas sintético para melodías y capas suaves.',tags:['flute','clarinet','woodwind']},
+ {id:'string-ensemble',name:'String Ensemble',category:'strings',instrument:'synth-strings',era:'virtual',description:'Ensemble de cuerdas sintético para colchones y arreglos.',tags:['strings','ensemble','orchestral']},
+ {id:'organ-console',name:'Organ Console',category:'keys',instrument:'synth-organ',era:'virtual',description:'Órgano electrónico armónico para acordes sostenidos.',tags:['organ','keys']},
+ {id:'bell-mallets',name:'Bell & Mallets',category:'keys',instrument:'synth-bell',era:'virtual',description:'Campanas sintéticas de ataque brillante y caída larga.',tags:['bell','marimba','mallet']},
+ {id:'choir-layer',name:'Choir Layer',category:'voices',instrument:'synth-choir',era:'virtual',description:'Capa coral sintética para texturas y armonías.',tags:['choir','voice','pad']},
+ {id:'gm-drum-kit',name:'GM Drum Kit',category:'percussion',instrument:'drum',era:'sampled',description:'Kit de batería MIDI con muestras por nota.',tags:['drums','gm','kit']},
+ {id:'octapad-bank',name:'Octapad Bank',category:'percussion',instrument:'pad',era:'sampled',description:'Banco de percusión para pads electrónicos y disparo MIDI.',tags:['octapad','pads','percussion']}
 ];
-const categories=[['all','Todo'],['amplifiers','Amplificadores'],['cabinets','Pantallas'],['pedals','Pedales'],['studio','Estudio'],['synths','Sintetizadores'],['instruments','Instrumentos']];
+const categories=[['all','Todo'],['amplifiers','Amplificadores'],['cabinets','Pantallas'],['pedals','Pedales'],['studio','Estudio'],['synths','Sintetizadores'],['instruments','Cuerdas y piano'],['keys','Teclas'],['winds','Vientos'],['strings','Cuerdas orquestales'],['percussion','Percusión'],['voices','Voces']];
 let activeCategory='all', activeInstrument='synth-mono', midiAccess=null, held=new Set(), octave=3;
 
 function selectedTrack(){return state.tracks.find(t=>t.id===state.selectedTrackId)||state.tracks[0]||null;}
@@ -103,6 +113,12 @@ export function mountGearLibrary(){
  const host=$('view-gear');if(!host||host.dataset.mounted)return;host.dataset.mounted='1';
  const shell=el('div','gear-library');
  const hero=el('header','gear-hero');hero.append(el('div','gear-kicker','MUSICTOOL · VIRTUAL HARDWARE'),el('h2','','GEAR LIBRARY'),el('p','','Equipos originales inspirados en técnicas y épocas de estudio. Cada módulo usa procesamiento de audio real; no son réplicas de marcas comerciales.'));
+ const libraryActions=el('div','gear-library-actions');
+ const downloadBank=el('button','btn accent','⇩ DESCARGAR BANCO BASE');
+ downloadBank.type='button';downloadBank.onclick=async()=>{downloadBank.disabled=true;downloadBank.textContent='DESCARGANDO MUESTRAS…';try{const result=await preloadInstrumentSamples();if(result.error||!result.ready){downloadBank.textContent='REINTENTAR DESCARGA';toast('La descarga del banco no se completó');}else{downloadBank.textContent='BANCO DESCARGADO · '+result.ready+'/'+result.total;toast('Banco base preparado para uso sin conexión: '+result.ready+'/'+result.total);}}catch(error){downloadBank.textContent='REINTENTAR DESCARGA';toast('No se pudo descargar el banco de muestras');}finally{downloadBank.disabled=false;}};
+ const libraryNote=el('span','gear-midi-status','Descarga manual · se guarda en la caché del dispositivo');
+ libraryActions.append(downloadBank,libraryNote);
+ const userLibraryHost=el('div','user-library-host');mountUserLibrary(userLibraryHost);
  const trackRow=el('div','gear-track-row');const trackLabel=el('label','gear-track-label','PISTA DE DESTINO');
  const trackSelect=el('select','studio-select');trackSelect.setAttribute('aria-label','Pista donde insertar el equipo');
  const refreshTracks=()=>{trackSelect.replaceChildren();state.tracks.forEach(t=>{const o=el('option','',t.name);o.value=t.id;trackSelect.append(o);});trackSelect.value=state.selectedTrackId||state.tracks[0]?.id||'';};
@@ -118,5 +134,5 @@ export function mountGearLibrary(){
  const keyboardHost=el('div','gear-keyboard-host');renderKeyboard(keyboardHost);
  instrumentBox.append(active,midiRow,keyboardHost);
  const catalogHost=el('div','gear-catalog-host');renderCatalog(catalogHost);
- shell.append(hero,trackRow,hint,instrumentBox,el('h3','gear-section-title','RACK DE EQUIPOS'),catalogHost);host.append(shell);
+ shell.append(hero,libraryActions,userLibraryHost,trackRow,hint,instrumentBox,el('h3','gear-section-title','RACK DE EQUIPOS'),catalogHost);host.append(shell);
 }
