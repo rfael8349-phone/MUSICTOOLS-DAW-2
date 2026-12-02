@@ -16,6 +16,7 @@ import { mountWorkspaceToolbars } from './workspace-toolbars-v813.js';
 import { mountNotchLed } from './notch-led.js';
 import { initCloseControls } from './ui-close-v9.js';
 import { mountHardwareLink } from './hardware-link.js';
+import { applyPerformanceMode, mountPerformanceCenter, shouldPreloadSamples, getEffectivePerformanceMode } from './performance-manager.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -107,6 +108,7 @@ function wireNavigation() {
       if (target === 'mixer') playlist.renderMixer();
       if (target === 'gear') mountGearLibrary();
       if (target === 'hardware') mountHardwareLink(byId('hardware-link-host'));
+      if (target === 'performance') mountPerformanceCenter(byId('performance-center-host'), preloadInstrumentSamples);
       if (target === 'studio') mountRecordingStudio();
       if (target === 'video') mountVideoStudio(byId('video-studio-host'));
       const more=btn.closest('.workspace-more'); if(more)more.open=false;
@@ -132,6 +134,7 @@ async function boot() {
   // Critical controls are wired synchronously, before any storage/network wait.
   mountNotchLed();
   initCloseControls();
+  applyPerformanceMode();
   setupAdaptiveWorkspace();
   wireTransport();
   wireNavigation();
@@ -188,10 +191,14 @@ async function boot() {
   // Save in the background; storage failures must not break the controls.
   setInterval(() => saveProject().catch(showBootError), 10000);
   transport.toast(hadSaved ? 'Project restored' : 'MUSICTOOL ready');
-  preloadInstrumentSamples().then(({ready,total})=>{console.info('MUSICTOOL audio bank ready',ready+'/'+total);transport.toast(ready===total?'Banco de instrumentos listo · muestras guardadas':'Banco parcial '+ready+'/'+total+' · conecta internet y recarga');}).catch(err=>{console.warn('Sample preload:',err);transport.toast('No se pudo descargar el banco de sonidos');});
+  if (shouldPreloadSamples()) {
+    preloadInstrumentSamples().then(({ready,total})=>{console.info('MUSICTOOL audio bank ready',ready+'/'+total);transport.toast(ready===total?'Banco de instrumentos listo · muestras guardadas':'Banco parcial '+ready+'/'+total+' · conecta internet y recarga');}).catch(err=>{console.warn('Sample preload:',err);transport.toast('No se pudo descargar el banco de sonidos');});
+  } else {
+    console.info('MUSICTOOL low-resource profile:',getEffectivePerformanceMode(),'- sample bank remains on-demand');
+  }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=9.1.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
+    navigator.serviceWorker.register('service-worker.js?v=9.2.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
   }
 }
 
