@@ -28,9 +28,17 @@ const catalog = [
  {id:'piano-grand',name:'Studio Grand',category:'instruments',instrument:'piano',era:'acoustic',description:'Piano muestreado para arreglos, baladas y capas.',tags:['piano','acoustic']},
  {id:'guitar-clean',name:'Electric Clean',category:'instruments',instrument:'guitar',era:'sampled',description:'Guitarra eléctrica limpia muestreada.',tags:['guitar','clean']},
  {id:'steel-acoustic',name:'Steel Acoustic',category:'instruments',instrument:'acoustic',era:'sampled',description:'Guitarra acústica de cuerdas metálicas muestreada.',tags:['acoustic','strum']},
- {id:'electric-bass',name:'Finger Bass',category:'instruments',instrument:'bass',era:'sampled',description:'Bajo eléctrico muestreado para líneas graves.',tags:['bass','finger']}
+ {id:'electric-bass',name:'Finger Bass',category:'instruments',instrument:'bass',era:'sampled',description:'Bajo eléctrico muestreado para líneas graves.',tags:['bass','finger']},
+ {id:'brass-section',name:'Brass Section',category:'winds',instrument:'synth-brass',era:'virtual',description:'Sección de metales sintética para ataques y acordes potentes.',tags:['trumpet','trombone','brass']},
+ {id:'woodwind-section',name:'Woodwind Ensemble',category:'winds',instrument:'synth-woodwind',era:'virtual',description:'Color de maderas sintético para melodías y capas suaves.',tags:['flute','clarinet','woodwind']},
+ {id:'string-ensemble',name:'String Ensemble',category:'strings',instrument:'synth-strings',era:'virtual',description:'Ensemble de cuerdas sintético para colchones y arreglos.',tags:['strings','ensemble','orchestral']},
+ {id:'organ-console',name:'Organ Console',category:'keys',instrument:'synth-organ',era:'virtual',description:'Órgano electrónico armónico para acordes sostenidos.',tags:['organ','keys']},
+ {id:'bell-mallets',name:'Bell & Mallets',category:'keys',instrument:'synth-bell',era:'virtual',description:'Campanas sintéticas de ataque brillante y caída larga.',tags:['bell','marimba','mallet']},
+ {id:'choir-layer',name:'Choir Layer',category:'voices',instrument:'synth-choir',era:'virtual',description:'Capa coral sintética para texturas y armonías.',tags:['choir','voice','pad']},
+ {id:'gm-drum-kit',name:'GM Drum Kit',category:'percussion',instrument:'drum',era:'sampled',description:'Kit de batería MIDI con muestras por nota.',tags:['drums','gm','kit']},
+ {id:'octapad-bank',name:'Octapad Bank',category:'percussion',instrument:'pad',era:'sampled',description:'Banco de percusión para pads electrónicos y disparo MIDI.',tags:['octapad','pads','percussion']}
 ];
-const categories=[['all','Todo'],['amplifiers','Amplificadores'],['cabinets','Pantallas'],['pedals','Pedales'],['studio','Estudio'],['synths','Sintetizadores'],['instruments','Instrumentos']];
+const categories=[['all','Todo'],['amplifiers','Amplificadores'],['cabinets','Pantallas'],['pedals','Pedales'],['studio','Estudio'],['synths','Sintetizadores'],['instruments','Cuerdas y piano'],['keys','Teclas'],['winds','Vientos'],['strings','Cuerdas orquestales'],['percussion','Percusión'],['voices','Voces']];
 let activeCategory='all', activeInstrument='synth-mono', midiAccess=null, held=new Set(), octave=3;
 
 function selectedTrack(){return state.tracks.find(t=>t.id===state.selectedTrackId)||state.tracks[0]||null;}
