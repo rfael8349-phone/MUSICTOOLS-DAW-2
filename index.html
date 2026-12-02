@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
 <meta name="theme-color" content="#10151a" />
-<title>MUSICTOOL DAW V9.8.0</title>
+<title>MUSICtools DAW V10.0.0</title>
 <link rel="manifest" href="manifest.webmanifest?v=9.4.0" />
 <link rel="icon" href="assets/mascot.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="css/theme.css?v=8.4.0" />
@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="css/low-resource-mode.css?v=9.4.0" />
 <link rel="stylesheet" href="css/visual-system-v93.css?v=9.4.0" />
 <link rel="stylesheet" href="css/instrument-workbench-v94.css?v=9.4.0" />
+<link rel="stylesheet" href="css/studio-workspace-v10.css?v=10.0.0" />
 </head>
 <body data-active-view="playlist">
 <div id="app">
@@ -43,7 +44,7 @@
       <img src="assets/mascot.svg" alt="" class="brand-mascot" />
       <div class="brand-text">
         <span class="brand-title">MUSICTOOL</span>
-        <span class="brand-sub">DAW · V9.8.0</span>
+        <span class="brand-sub">DAW · V10.0.0</span>
       </div>
     </div>
 
@@ -133,10 +134,7 @@
     </section>
 
     <!-- RECORDING STUDIO -->
-    <section class="view" id="view-studio" data-view="studio"><div id="recording-studio-host" class="recording-studio-host"></div></section>
-
-    <!-- DEDICATED VIDEO WORKSPACE -->
-    <section class="view" id="view-video" data-view="video"><div id="video-studio-host" class="video-studio-host"></div></section>
+    <section class="view studio-workspace-v10" id="view-studio" data-view="studio"><header class="studio-workspace-heading"><div><span class="studio-eyebrow">MUSICtools · VIRTUAL INSTRUMENTS</span><h1>STUDIO</h1><p>Instrumentos virtuales, interpretación MIDI y creación de patrones.</p></div></header><section class="studio-instrument-zone" aria-label="Piano y teclado virtual"><div id="view-pianoroll" class="studio-instrument-panel"></div></section><section class="studio-instrument-zone" aria-label="Batería y pads virtuales"><div id="view-drummachine" class="studio-instrument-panel"></div></section></section>
 
     <!-- MIXER -->
     <section class="view" id="view-mixer" data-view="mixer">
@@ -161,14 +159,6 @@
       </div>
     </section>
 
-    <!-- DRUM MACHINE -->
-    <section class="view" id="view-drummachine" data-view="drummachine">
-      <div class="placeholder-panel">
-        <h2>DRUM MACHINE</h2>
-        <p class="muted">Secuenciador de 16 pasos con batería sintetizada y pads táctiles.</p>
-      </div>
-    </section>
-
     <!-- MUSICTOOL -->
     <section class="view" id="view-musictool" data-view="musictool">
       <div id="tools-content" class="tools-content-host"></div>
@@ -183,14 +173,13 @@
   <nav id="bottomnav" aria-label="Espacios de trabajo">
     <button class="nav-btn active" data-target="playlist"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M8 5v5M14 10v4M18 10v6"/></svg></span><span class="nav-label">EDITOR</span></button>
     <button class="nav-btn" data-target="mixer"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M10 4v16M16 4v16M22 4v16"/><path d="M2 9h4M8 15h4M14 7h4M20 12h3"/></svg></span><span class="nav-label">MEZCLA</span></button>
-    <button class="nav-btn" data-target="studio"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span><span class="nav-label">ESTUDIO</span></button>
-    <button class="nav-btn" data-target="video"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span><span class="nav-label">VÍDEO</span></button>
+    <button class="nav-btn" data-target="studio"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span><span class="nav-label">STUDIO</span></button>
+    <a class="nav-btn nav-external" href="https://rfael8349-phone.github.io/MUSICtools-Video/" target="_blank" rel="noopener"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span><span class="nav-label">VIDEO ↗</span></a>
     <button class="nav-btn" data-target="gear"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 5v14M12 8h5M12 12h5M12 16h5"/></svg></span><span class="nav-label">BIBLIOTECA</span></button>
     <details class="workspace-more">
       <summary aria-label="Más espacios">•••</summary>
       <div class="workspace-more-menu">
         <button class="nav-btn" data-target="samples">Samples</button>
-        <button class="nav-btn" data-target="drummachine">Drum machine</button>
         <button class="nav-btn" data-target="musictool">Herramientas</button>
         <button class="nav-btn" data-target="launchpad">Launchpad</button>
         <button class="nav-btn" data-target="hardware">HARDWARE LINK · REBORN</button>
@@ -206,7 +195,7 @@
 
 </div>
 
-<script type="module" src="js/app.js?v=9.8.0"></script>
+<script type="module" src="js/app.js?v=10.0.0"></script>
 <script type="module" src="js/adaptive-studio.js?v=9.5.0"></script>
 <script nomodule>(function(){document.addEventListener("DOMContentLoaded",function(){var app=document.getElementById("app");if(app){app.innerHTML="<main style=\"min-height:100vh;display:grid;place-items:center;padding:24px;background:#10151a;color:#e8f0f3;font:16px sans-serif;text-align:center\"><section style=\"max-width:520px\"><h1>MUSICTOOL · NAVEGADOR ANTIGUO</h1><p>Este navegador no admite los módulos JavaScript necesarios para ejecutar la DAW. Actualiza el navegador o utiliza un dispositivo compatible. Estamos trabajando en una edición ligera para equipos antiguos.</p></section></main>";}});}());</script>
 </body>
