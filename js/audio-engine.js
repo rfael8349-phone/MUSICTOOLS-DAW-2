@@ -292,7 +292,7 @@ function makeSynthBuffer(note,patch='synth'){
  const frequency=440*Math.pow(2,(Number(note)-69)/12),sr=ctx.sampleRate,length=Math.floor(sr*(patch==='synth-poly'||patch==='synth-strings'||patch==='synth-choir'?2.8:patch==='synth-bell'?3.2:2.1));
  const buffer=ctx.createBuffer(1,length,sr),data=buffer.getChannelData(0);
  for(let i=0;i<length;i++){
-  const t=i/sr,attack=(patch==='synth-poly'||patch==='synth-strings'||patch==='synth-choir')?.045:patch==='synth-brass'?.025:.012,release=(patch==='synth-poly'||patch==='synth-strings'||patch==='synth-choir')?.82:patch==='synth-brass'?.72:patch==='synth-bell'?2.4:1.25,env=Math.min(1,t/attack)*Math.exp(-t*release);
+  const t=i/sr,attack=(patch==='synth-poly'||patch==='synth-strings'||patch==='synth-choir')? .045:patch==='synth-brass'? .025:.012,release=(patch==='synth-poly'||patch==='synth-strings'||patch==='synth-choir')? .82:patch==='synth-brass'? .72:patch==='synth-bell'?2.4:1.25,env=Math.min(1,t/attack)*Math.exp(-t*release);
   let wave=0;
   if(patch==='synth-brass'){
    for(let h=1;h<=9;h++)wave+=Math.sin(2*Math.PI*frequency*h*t)*Math.exp(-h*.22);
@@ -315,7 +315,7 @@ function makeSynthBuffer(note,patch='synth'){
    for(let h=1;h<=8;h++)wave+=Math.sin(2*Math.PI*frequency*h*t)/h;
    wave=wave*.52+.18*Math.sin(2*Math.PI*frequency*.5*t);
   }
-  const level=patch==='synth-brass'?.105:patch==='synth-woodwind'?.16:patch==='synth-strings'?.13:patch==='synth-organ'?.14:patch==='synth-bell'?.18:patch==='synth-choir'?.12:patch==='synth-poly'?.19:.14;
+  const level=patch==='synth-brass'? .105:patch==='synth-woodwind'? .16:patch==='synth-strings'? .13:patch==='synth-organ'? .14:patch==='synth-bell'? .18:patch==='synth-choir'? .12:patch==='synth-poly'? .19:.14;
   data[i]=wave*env*level;
  }
  instrumentBuffers.set(key,buffer);return buffer;
