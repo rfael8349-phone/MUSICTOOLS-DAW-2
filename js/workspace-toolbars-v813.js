@@ -54,6 +54,6 @@ export function mountWorkspaceToolbars(){
  // becomes the single consistent heading while the original heading stays in the DOM.
  document.querySelector('#view-mixer .placeholder-panel>h2')?.setAttribute('hidden','');
  document.querySelector('#view-mixer .placeholder-panel>.muted')?.setAttribute('hidden','');
- document.querySelector('#view-pianoroll .creative-heading')?.setAttribute('hidden','');
+
  document.querySelector('#view-gear .gear-hero')?.setAttribute('hidden','');
 }
