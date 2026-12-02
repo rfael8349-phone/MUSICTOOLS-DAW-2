@@ -109,7 +109,7 @@ export function mountMidiPerformanceDesk(target){
  const input=el('select','studio-select');input.dataset.midiInput='';const all=el('option','','Todas las entradas');all.value='all';input.append(all);input.onchange=()=>{selectedInput=input.value;attachInputs();};inputWrap.append(input);
  const bankWrap=el('label','recording-field');bankWrap.append(el('span','','INSTRUMENTO / FAMILIA'));
  const bankSelect=el('select','studio-select');banks.forEach(([v,label])=>{const o=el('option','',label);o.value=v;bankSelect.append(o);});bankSelect.value=bank;
- bankSelect.onchange=()=>{bank=bankSelect.value;const t=state.tracks.find(x=>x.id===state.selectedTrackId&&x.kind==='midi');if(t){t.instrumentRole=bank==='drum'||bank==='pad'?'drums':'instrument';t.instrument=bank;}renderTouchInstrument();};
+ bankSelect.onchange=()=>{for(const token of heldKeys.keys()){const pitch=Number(token.split(':')[1]);stopInstrumentNote(pitch,bank,state.selectedTrackId);const note=active.get(token);if(note&&recording){note.duration=Math.max(.035,(performance.now()-recording.started)/1000-note.time);recording.notes.push(note);}active.delete(token);}heldKeys.clear();bank=bankSelect.value;const t=state.tracks.find(x=>x.id===state.selectedTrackId&&x.kind==='midi');if(t){t.instrumentRole=bank==='drum'||bank==='pad'?'drums':'instrument';t.instrument=bank;}renderTouchInstrument();};
  bankWrap.append(bankSelect);controls.append(inputWrap,bankWrap);card.append(controls);
  const actions=el('div','midi-desk-actions');
  const connect=el('button','btn accent','↗ CONECTAR MIDI');connect.type='button';connect.onclick=async()=>{
