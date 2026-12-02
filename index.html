@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
 <meta name="theme-color" content="#10151a" />
-<title>MUSICTOOL DAW V9.0.0</title>
+<title>MUSICTOOL DAW V9.1.0</title>
 <link rel="manifest" href="manifest.webmanifest?v=9.0.0" />
 <link rel="icon" href="assets/mascot.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="css/theme.css?v=8.4.0" />
@@ -27,7 +27,8 @@
   <link rel="stylesheet" href="css/workspace-grid-v820.css?v=9.0.0" />
   <link rel="stylesheet" href="css/edit-toolbar-v821.css?v=9.0.0" />
   <link rel="stylesheet" href="css/edit-toolbar-v822.css?v=9.0.0" />
-  <link rel="stylesheet" href="css/v9-foundation.css?v=9.0.0" />
+  <link rel="stylesheet" href="css/v9-foundation.css?v=9.1.0" />
+<link rel="stylesheet" href="css/hardware-link.css?v=9.1.0" />
 </head>
 <body data-active-view="playlist">
 <div id="app">
@@ -38,7 +39,7 @@
       <img src="assets/mascot.svg" alt="" class="brand-mascot" />
       <div class="brand-text">
         <span class="brand-title">MUSICTOOL</span>
-        <span class="brand-sub">DAW · V9.0.0</span>
+        <span class="brand-sub">DAW · V9.1.0</span>
       </div>
     </div>
 
@@ -133,6 +134,9 @@
       </div>
     </section>
 
+    <!-- HARDWARE LINK / REBORN HARDWARE -->
+    <section class="view" id="view-hardware" data-view="hardware"><div id="hardware-link-host"></div></section>
+
     <!-- SAMPLES -->
     <section class="view" id="view-samples" data-view="samples">
       <div class="placeholder-panel samples-panel">
@@ -183,6 +187,7 @@
         <button class="nav-btn" data-target="drummachine">Drum machine</button>
         <button class="nav-btn" data-target="musictool">Herramientas</button>
         <button class="nav-btn" data-target="launchpad">Launchpad</button>
+        <button class="nav-btn" data-target="hardware">HARDWARE LINK · REBORN</button>
       </div>
     </details>
   </nav>
@@ -194,7 +199,7 @@
 
 </div>
 
-<script type="module" src="js/app.js?v=9.0.0"></script>
+<script type="module" src="js/app.js?v=9.1.0"></script>
 <script type="module" src="js/adaptive-studio.js?v=9.0.0"></script>
 </body>
 </html>
