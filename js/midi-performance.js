@@ -12,7 +12,7 @@ const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.cla
 const banks=[
  ['piano','TECLAS · Piano de cola · sampleado'],['guitar','CUERDAS · Guitarra eléctrica · sampleada'],['acoustic','CUERDAS · Guitarra acústica · sampleada'],
  ['bass','CUERDAS · Bajo eléctrico · sampleado'],['synth','SINTES · Mono analógico'],['synth-poly','SINTES · Polifónico digital'],
- ['synth-brass','VIENTOS · Metales sintéticos'],['synth-woodwind','VIENTOS · Maderas sintéticas'],['synth-strings','CUERDAS · Ensemble sintético'],
+ ['synth-brass','VIENTOS · Metales sintéticos'],['synth-woodwind','VIENTOS · Maderas sintéticas'],['synth-strings','CUERDAS · Ensemble sintético'],['synth-organ','TECLAS · Órgano electrónico'],['synth-bell','MALLET · Campanas y marimba'],['synth-choir','VOCES · Coro sintético'],
  ['drum','PERCUSIÓN · Batería GM'],['pad','OCTAPAD · Pads de percusión']
 ];
 let access=null,nativeMode=false,host=null,recording=null,bank='piano',selectedInput='all',attached=new Map(),active=new Map(),lastClip=null,keyboardOctave=4,heldKeys=new Map();
