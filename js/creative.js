@@ -162,11 +162,10 @@ function renderThemes(){
 export function mountMidiEditorInto(target){if(!target)return;target.id='midi-note-editor';target.classList.add('midi-editor-panel');renderMidiEditor();}
 export function refreshMidiEditor(){renderMidiEditor();}
 export function mountCreative(){
- const piano=$('view-pianoroll');if(piano){piano.replaceChildren();const wrap=node('section','creative-view piano-view');wrap.append(node('h2','creative-heading','PIANO / VIRTUAL INSTRUMENT'));const host=node('div','creative-instrument');wrap.append(host);const editor=node('div','midi-editor-panel');editor.id='midi-note-editor';wrap.append(editor);piano.append(wrap);renderPiano(host);renderMidiEditor();}
  const drums=$('view-drummachine');if(drums){drums.replaceChildren();const wrap=node('section','creative-view');wrap.append(node('h2','creative-heading','DRUM STUDIO / STEP SEQUENCER'));const host=node('div','creative-instrument');wrap.append(host);drums.append(wrap);renderDrums(host);}
  const menu=$('btn-menu');if(menu&&!$('theme-picker')){const picker=renderThemes();picker.id='theme-picker';document.querySelector('.top-actions').append(picker);}
  theme=localStorage.getItem('musictool-theme')||'xp';document.documentElement.dataset.theme=theme;const sel=$('theme-picker')?.querySelector('select');if(sel)sel.value=theme;
- window.addEventListener('keydown',e=>{if(!qwerty||!$('view-pianoroll')?.classList.contains('active')||e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||''))return;const k=e.key.toLowerCase();if(keyMap[k]!==undefined){e.preventDefault();press((octave+1)*12+keyMap[k],'qwerty:'+k);}});
+ window.addEventListener('keydown',e=>{if(!qwerty||!$('view-studio')?.classList.contains('active')||!document.querySelector('.midi-roll-drawer')?.open||e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||''))return;const k=e.key.toLowerCase();if(keyMap[k]!==undefined){e.preventDefault();press((octave+1)*12+keyMap[k],'qwerty:'+k);}});
  window.addEventListener('keyup',e=>release('qwerty:'+e.key.toLowerCase()));
  window.addEventListener('blur',()=>{for(const k of held.keys())release(k);});
 }
