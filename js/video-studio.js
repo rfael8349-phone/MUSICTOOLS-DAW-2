@@ -302,14 +302,14 @@ function renderSyncedTimeline(result,parts,stamp){
   rangeBar.append(inBtn,outBtn,cutBtn,exportBtn,inOut);
   const laneList=make('div','vs-timeline-lanes');
   const editDecisions=[];
-  let playhead=0,rangeIn=null,rangeOut=null,raf=0,duration=1,playing=false;
+  let playhead=0,rangeIn=null,rangeOut=null,raf=0,duration=1,playing=false,clockStart=0,clockOffset=0;
   const fmtTime=value=>{const n=Math.max(0,Number(value)||0),m=Math.floor(n/60),sec=Math.floor(n%60),ms=Math.floor((n-Math.floor(n))*1000);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'.'+String(ms).padStart(3,'0');};
   const refreshRange=()=>{inOut.textContent=rangeIn===null||rangeOut===null?'Selección: —':'Selección: '+fmtTime(Math.min(rangeIn,rangeOut))+' → '+fmtTime(Math.max(rangeIn,rangeOut));};
   const updateTime=()=>{time.textContent=fmtTime(playhead);seek.value=String(playhead);};
   const stopAll=()=>{playing=false;if(raf)cancelAnimationFrame(raf);raf=0;Object.values(media).forEach(el=>{try{el.pause();}catch{}});play.textContent='▶ REPRODUCIR TODO';};
   const syncTo=value=>{playhead=Math.max(0,Math.min(duration,Number(value)||0));for(const key of lanes){const el=media[key];if(!el||!Number.isFinite(el.duration))continue;const target=Math.min(playhead,Math.max(0,el.duration-.03));if(Math.abs(el.currentTime-target)>.04){try{el.currentTime=target;}catch{}}}updateTime();};
-  const tick=()=>{if(!playing)return;const master=media.video||media.instrument||media.backing;if(master&&!master.paused&&Number.isFinite(master.currentTime)){playhead=master.currentTime;for(const key of lanes){const el=media[key];if(!el||el===master||!enabled[key]||el.paused)continue;if(Math.abs(el.currentTime-playhead)>.12){try{el.currentTime=playhead;}catch{}}}}updateTime();if(playhead>=duration-.04){stopAll();return;}raf=requestAnimationFrame(tick);};
-  const startAll=async()=>{if(playing){stopAll();return;}syncTo(playhead);const tasks=lanes.filter(key=>enabled[key]).map(key=>{const el=media[key];if(!el)return Promise.resolve();try{return el.play();}catch(error){return Promise.reject(error);}});try{await Promise.all(tasks);playing=true;play.textContent='Ⅱ PAUSAR';raf=requestAnimationFrame(tick);}catch(error){stopAll();toast('No se pudieron reproducir todas las pistas en sincronía.');}};
+  const tick=()=>{if(!playing)return;playhead=clockOffset+(performance.now()-clockStart)/1000;for(const key of lanes){const el=media[key];if(!el||!enabled[key]||el.paused||!Number.isFinite(el.duration))continue;const target=Math.min(playhead,Math.max(0,el.duration-.03));if(Math.abs(el.currentTime-target)>.14){try{el.currentTime=target;}catch{}}}updateTime();if(playhead>=duration-.04){stopAll();return;}raf=requestAnimationFrame(tick);};
+  const startAll=async()=>{if(playing){stopAll();return;}syncTo(playhead);const tasks=lanes.filter(key=>enabled[key]).map(key=>{const el=media[key];if(!el)return Promise.resolve();try{return el.play();}catch(error){return Promise.reject(error);}});try{await Promise.all(tasks);playing=true;clockOffset=playhead;clockStart=performance.now();play.textContent='Ⅱ PAUSAR';raf=requestAnimationFrame(tick);}catch(error){stopAll();toast('No se pudieron reproducir todas las pistas en sincronía.');}};
   play.onclick=startAll;stop.onclick=()=>stopAll();seek.addEventListener('input',()=>{stopAll();syncTo(seek.value);});
   inBtn.onclick=()=>{rangeIn=playhead;refreshRange();};
   outBtn.onclick=()=>{rangeOut=playhead;refreshRange();};
