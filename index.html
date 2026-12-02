@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
 <meta name="theme-color" content="#10151a" />
-<title>MUSICTOOL DAW V8.22.0</title>
-<link rel="manifest" href="manifest.webmanifest?v=8.22.0" />
+<title>MUSICTOOL DAW V9.0.0</title>
+<link rel="manifest" href="manifest.webmanifest?v=9.0.0" />
 <link rel="icon" href="assets/mascot.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="css/theme.css?v=8.4.0" />
 <link rel="stylesheet" href="css/main.css?v=8.4.0" />
@@ -16,17 +16,18 @@
 <link rel="stylesheet" href="css/console-hardware.css?v=8.5.0" />
 <link rel="stylesheet" href="css/workspaces-v86.css?v=8.6.0" />
 <link rel="stylesheet" href="css/focused-workspaces-v87.css?v=8.7.0" />
-<link rel="stylesheet" href="css/midi-performance-v88.css?v=8.22.0" />
-<link rel="stylesheet" href="css/workspace-separation-v810.css?v=8.22.0" />
-<link rel="stylesheet" href="css/studio-grade-v811.css?v=8.22.0" />
-<link rel="stylesheet" href="css/responsive-icon-system-v812.css?v=8.22.0" />
-<link rel="stylesheet" href="css/contextual-workspace-toolbars-v813.css?v=8.22.0" />
-<link rel="stylesheet" href="css/iphone-safe-area-v814.css?v=8.22.0" />
-<link rel="stylesheet" href="css/notch-led-v817.css?v=8.22.0" />
-  <link rel="stylesheet" href="css/workspace-layout-v819.css?v=8.22.0" />
-  <link rel="stylesheet" href="css/workspace-grid-v820.css?v=8.22.0" />
-  <link rel="stylesheet" href="css/edit-toolbar-v821.css?v=8.22.0" />
-  <link rel="stylesheet" href="css/edit-toolbar-v822.css?v=8.22.0" />
+<link rel="stylesheet" href="css/midi-performance-v88.css?v=9.0.0" />
+<link rel="stylesheet" href="css/workspace-separation-v810.css?v=9.0.0" />
+<link rel="stylesheet" href="css/studio-grade-v811.css?v=9.0.0" />
+<link rel="stylesheet" href="css/responsive-icon-system-v812.css?v=9.0.0" />
+<link rel="stylesheet" href="css/contextual-workspace-toolbars-v813.css?v=9.0.0" />
+<link rel="stylesheet" href="css/iphone-safe-area-v814.css?v=9.0.0" />
+<link rel="stylesheet" href="css/notch-led-v817.css?v=9.0.0" />
+  <link rel="stylesheet" href="css/workspace-layout-v819.css?v=9.0.0" />
+  <link rel="stylesheet" href="css/workspace-grid-v820.css?v=9.0.0" />
+  <link rel="stylesheet" href="css/edit-toolbar-v821.css?v=9.0.0" />
+  <link rel="stylesheet" href="css/edit-toolbar-v822.css?v=9.0.0" />
+  <link rel="stylesheet" href="css/v9-foundation.css?v=9.0.0" />
 </head>
 <body data-active-view="playlist">
 <div id="app">
@@ -37,7 +38,7 @@
       <img src="assets/mascot.svg" alt="" class="brand-mascot" />
       <div class="brand-text">
         <span class="brand-title">MUSICTOOL</span>
-        <span class="brand-sub">DAW · V8.22.0</span>
+        <span class="brand-sub">DAW · V9.0.0</span>
       </div>
     </div>
 
@@ -170,10 +171,9 @@
 
   <!-- WORKSPACE NAVIGATION: one dedicated work area at a time -->
   <nav id="bottomnav" aria-label="Espacios de trabajo">
-    <button class="nav-btn active" data-target="playlist"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M8 5v5M14 10v4M18 10v6"/></svg></span><span class="nav-label">ARREGLO</span></button>
+    <button class="nav-btn active" data-target="playlist"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M8 5v5M14 10v4M18 10v6"/></svg></span><span class="nav-label">EDITOR</span></button>
     <button class="nav-btn" data-target="mixer"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M10 4v16M16 4v16M22 4v16"/><path d="M2 9h4M8 15h4M14 7h4M20 12h3"/></svg></span><span class="nav-label">MEZCLA</span></button>
-    <button class="nav-btn" data-target="pianoroll"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="nav-label">COMPOSITOR</span></button>
-    <button class="nav-btn" data-target="studio"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span><span class="nav-label">GRABACIÓN</span></button>
+    <button class="nav-btn" data-target="studio"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span><span class="nav-label">ESTUDIO</span></button>
     <button class="nav-btn" data-target="video"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span><span class="nav-label">VÍDEO</span></button>
     <button class="nav-btn" data-target="gear"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 5v14M12 8h5M12 12h5M12 16h5"/></svg></span><span class="nav-label">BIBLIOTECA</span></button>
     <details class="workspace-more">
@@ -194,7 +194,7 @@
 
 </div>
 
-<script type="module" src="js/app.js?v=8.22.0"></script>
-<script type="module" src="js/adaptive-studio.js?v=8.22.0"></script>
+<script type="module" src="js/app.js?v=9.0.0"></script>
+<script type="module" src="js/adaptive-studio.js?v=9.0.0"></script>
 </body>
 </html>
