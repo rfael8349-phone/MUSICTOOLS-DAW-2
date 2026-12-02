@@ -66,6 +66,11 @@ function buildUI(){
   const inputVol=make('label','vs-range-label');inputVol.append(make('span','','NIVEL DE GUITARRA / MICRÓFONO'));const inputRange=make('input');inputRange.type='range';inputRange.min='0';inputRange.max='2';inputRange.step='.01';inputRange.value='1';inputRange.id='vs-input-volume';const inputOut=make('output','','100%');inputOut.id='vs-input-out';inputVol.append(inputRange,inputOut);
   const note=make('p','vs-note','En iPhone, la entrada MOOER solo aparecerá si iOS la expone como dispositivo de audio USB. La web no puede forzar el reconocimiento del adaptador.');
   controls.append(inputLabel,inputActions,inputVol,note,make('div','vs-separator'),backingTitle);
+  controls.insertBefore(inputLabel,fileLabel);
+  controls.insertBefore(inputActions,fileLabel);
+  controls.insertBefore(inputVol,fileLabel);
+  controls.insertBefore(note,fileLabel);
+  controls.insertBefore(backingTitle,fileLabel);
   const devicePanel=make('details','vs-device-manager');devicePanel.id='vs-device-manager';devicePanel.open=false;
   devicePanel.append(make('summary','vs-device-head','DEVICE MANAGER · UNIVERSAL'));
   const deviceSummary=make('div','vs-device-summary');deviceSummary.id='vs-device-summary';devicePanel.append(deviceSummary);
@@ -223,7 +228,8 @@ function createPartRecorder(key,stream,mimeCandidates,options={}){
   const chunks=[];
   const recorder=new MediaRecorder(stream,{mimeType:mime,...options});
   recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};
-  recorder.onstop=()=>{recordingParts[key]={blob:new Blob(chunks,{type:mime}),mime,startedAt:recordingStartedAt};finishWhenAllPartsStopped();};
+  recorder.onstop=()=>{recordingParts[key]={blob:new Blob(chunks,{type:mime}),mime,startedAt:recorder.__startedAt||recordingStartedAt};finishWhenAllPartsStopped();};
+  recorder.__startedAt=performance.now();
   recorder.start(500);
   return recorder;
 }
@@ -276,7 +282,7 @@ function finishRecording(){
   const addPart=(key,label,extension)=>{
     const part=recordingParts[key];if(!part?.blob?.size)return;
     const url=URL.createObjectURL(part.blob);
-    manifest.parts[key]={file:'MUSICTOOL-'+key+'-'+stamp+'.'+extension,mime:part.mime,bytes:part.blob.size,offsetMs:0};
+    manifest.parts[key]={file:'MUSICTOOL-'+key+'-'+stamp+'.'+extension,mime:part.mime,bytes:part.blob.size,offsetMs:Math.round(part.startedAt-recordingStartedAt)};
     const link=make('a','vs-download','↓ GUARDAR '+label);
     link.href=url;link.download=manifest.parts[key].file;result.append(link);
     if(key==='video'){
