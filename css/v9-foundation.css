@@ -1,0 +1,50 @@
+/* MUSICTOOL V9 responsive foundation and vertical mixer. */
+:root{--v9-safe-top:env(safe-area-inset-top,0px);--v9-safe-bottom:env(safe-area-inset-bottom,0px)}
+html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
+#app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;grid-template-rows:calc(var(--topbar-h) + var(--v9-safe-top)) minmax(0,1fr) calc(var(--nav-h) + var(--v9-safe-bottom))}
+#views,.view.active{min-width:0;min-height:0}
+#view-mixer{overflow:hidden!important}
+#view-mixer>.placeholder-panel{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden;padding:10px!important}
+#view-mixer>.placeholder-panel>h2,#view-mixer>.placeholder-panel>.muted{flex:0 0 auto}
+#view-mixer #mixer-strips{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;overflow:hidden;padding:0!important;gap:8px}
+.v9-mixer-toolbar{display:flex;flex:0 0 auto;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0}
+.v9-mixer-caption{font-size:10px;font-weight:900;letter-spacing:.13em;color:#9eb3bd}
+.v9-add-channel-select,.v9-kit-button{min-height:36px;max-width:100%;border:1px solid #405662;border-radius:8px;background:#17242d;color:#e5eff3;padding:6px 9px;font-size:10px;font-weight:800}
+.v9-channel-bank{display:flex;align-items:stretch;gap:8px;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px 2px 12px;scroll-snap-type:x proximity}
+.v9-channel-strip{position:relative;display:flex;flex:0 0 112px;min-width:112px;max-width:112px;flex-direction:column;align-items:stretch;gap:7px;padding:8px 7px;border:1px solid #465761;border-radius:10px;background:linear-gradient(160deg,#2c3941,#121a20 60%,#0b1116);box-shadow:inset 0 1px #ffffff18,0 5px 14px #0005;scroll-snap-align:start}
+.v9-strip-head{display:flex;flex-direction:column;gap:3px;min-height:34px;text-align:center;overflow:hidden}
+.v9-strip-head strong{font-size:10px;line-height:1.2;color:#edf5f5;white-space:normal;overflow-wrap:anywhere}
+.v9-strip-head small{font-size:8px;letter-spacing:.08em;color:#82cfc7}
+.v9-strip-meter{position:relative;width:100%;height:7px;overflow:hidden;border-radius:8px;background:#07100d;box-shadow:inset 0 1px 3px #000}
+.v9-strip-meter i{position:absolute;inset:auto 0 0;height:0;background:linear-gradient(90deg,#4bbd82 0 65%,#e0c65c 82%,#e36d60 100%);transition:height .07s linear}
+.v9-fader-area{display:flex;align-items:center;justify-content:center;gap:4px;flex:1 1 auto;min-height:160px;padding:4px 0}
+.v9-vertical-fader{appearance:slider-vertical;-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:34px;height:100%;min-height:150px;max-height:300px;accent-color:#70d7cb;touch-action:pan-y}
+.v9-fader-scale{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;padding:3px 0;color:#82959f;font:8px ui-monospace,monospace}
+.v9-fader-value{align-self:center;min-width:35px;color:#8ce4dc;font:10px ui-monospace,monospace;text-align:center}
+.v9-channel-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.v9-channel-button,.v9-channel-config{min-width:0;min-height:31px;padding:3px;border:1px solid #4a5b64;border-radius:6px;background:#202e36;color:#d7e3e7;font-size:10px;font-weight:900;touch-action:manipulation}
+.v9-channel-button.active{background:#9c4a4a;border-color:#e17b72;color:white}
+.v9-channel-button:nth-child(2).active{background:#a18a48;border-color:#e5ca70}
+.v9-channel-config{color:#8edbd2}
+.v9-role-select{width:100%;min-height:30px;border:1px solid #40525c;border-radius:6px;background:#101a20;color:#dce7ea;font-size:9px}
+.v9-master-strip{border-color:#9c8053;background:linear-gradient(160deg,#473b2b,#151a1c 65%)}
+.v9-mix-control{display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid #334752;border-radius:7px;color:#cbd9df;font-size:9px}
+.v9-mix-control-row{display:flex;align-items:center;gap:8px}
+.v9-mix-control-row input{width:100%;min-width:0;accent-color:#70d7cb}
+.v9-mix-control output{min-width:43px;text-align:right;color:#8ce4dc;font:10px ui-monospace,monospace}
+.v9-channel-drawer{position:absolute;z-index:90;top:6px;left:6px;right:6px;bottom:6px;overflow:auto;padding:9px;border:1px solid #607783;border-radius:10px;background:rgba(12,20,26,.98);box-shadow:0 12px 30px #000b}
+.v9-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#dce9ec;font-size:10px}
+.v9-window-close{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #657984;border-radius:50%;background:#293942;color:#fff;font-size:23px;line-height:1;touch-action:manipulation}
+.v9-drawer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.v9-check{display:flex;align-items:center;gap:8px;padding:8px;color:#dce9ec;font-size:10px}
+.v9-check input{width:20px;height:20px}
+@media(min-width:700px){.v9-channel-strip{flex-basis:132px;min-width:132px;max-width:132px}.v9-fader-area{min-height:240px}.v9-vertical-fader{max-height:460px}}
+@media(display-mode:standalone){#app{height:100%;height:100dvh;padding-top:0}#bottomnav{padding-bottom:max(5px,var(--v9-safe-bottom))}}
+
+.v9-input-map{display:flex;flex-direction:column;gap:7px;margin-bottom:8px;padding:8px;border:1px solid #334752;border-radius:8px;color:#cbd9df;font-size:10px}
+.v9-input-map .v9-role-select{min-height:38px}
+.v9-input-map .v9-kit-button{width:100%}
+.v9-channel-drawer>.v9-drawer-head{position:sticky;top:0;z-index:2;padding:4px 0;background:rgba(12,20,26,.98)}
+.v9-channel-drawer .v9-window-close{margin-left:auto}
+.edit-tools-panel>.v9-window-close,.toolbar-more-menu>.v9-window-close,.workspace-more-menu>.v9-window-close{position:sticky;top:2px;z-index:4;margin-left:auto}
+.midi-roll-host>.v9-window-close{position:sticky;top:0;z-index:4;margin-left:auto}

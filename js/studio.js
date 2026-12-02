@@ -296,9 +296,10 @@ function renderInstrumentPanel(host, mode) {
       const pc=(note%12), black=[1,3,6,8,10].includes(pc);
       const key=el('button','piano-key'+(black?' black-key':''),roots[pc]);
       key.setAttribute('aria-label','Nota '+roots[pc]+' octava '+Math.floor(note/12));
-      key.onpointerdown=e=>{e.preventDefault();resume();const k='touch-piano-'+i;playInstrumentNote(instrumentTone,note,.8);held.set(k,{note,type:instrumentTone,trackId:state.selectedTrackId||null});};
-      const off=()=>noteOff('touch-piano-'+i);
-      key.onpointerup=off;key.onpointercancel=off;key.onpointerleave=off;
+      const touchKey='touch-piano-'+i;
+      key.onpointerdown=e=>{e.preventDefault();resume();try{key.setPointerCapture(e.pointerId);}catch{}if(held.has(touchKey))return;playInstrumentNote(instrumentTone,note,.8);held.set(touchKey,{note,type:instrumentTone,trackId:state.selectedTrackId||null});};
+      const off=()=>noteOff(touchKey);
+      key.onpointerup=off;key.onpointercancel=off;key.onlostpointercapture=off;
       keys.append(key);
     }
     host.append(keys);
@@ -331,6 +332,7 @@ export function mountStudio() {
   });
   window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();noteOff('kbd:'+k);});
   window.addEventListener('blur',()=>{for(const k of held.keys())noteOff(k);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k of held.keys())noteOff(k);}});
 }
 export async function connectMidi() {
   if(!navigator.requestMIDIAccess){toast('Este navegador no permite Web MIDI');return;}

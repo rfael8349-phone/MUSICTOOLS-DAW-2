@@ -6,7 +6,8 @@ import { fmtTime } from './transport.js';
 import { updateChannel, ensureChannel, computePeaks, setMasterVolume } from './audio-engine.js';
 import { saveProject } from './storage.js';
 import { toast } from './transport.js';
-import { openChannelEditor, renderMixer as renderStudioMixer } from './studio.js';
+import { openChannelEditor } from './studio.js';
+import { renderMixerV9 as renderStudioMixer } from './mixer-console-v9.js';
 
 const PX_PER_SEC = () => state.zoom; // 40..200
 
