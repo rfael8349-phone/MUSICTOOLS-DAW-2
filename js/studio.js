@@ -332,6 +332,7 @@ export function mountStudio() {
   });
   window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();noteOff('kbd:'+k);});
   window.addEventListener('blur',()=>{for(const k of held.keys())noteOff(k);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k of held.keys())noteOff(k);}});
 }
 export async function connectMidi() {
   if(!navigator.requestMIDIAccess){toast('Este navegador no permite Web MIDI');return;}
