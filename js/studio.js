@@ -258,7 +258,7 @@ function noteOn(key,index,velocity=0.8) {
   if(held.has(key))return;
   if(keyboardModes[activeInstrumentView]==='drums') { const note=36+index; playInstrumentNote('drum',note,velocity); held.set(key,{note,type:'drum',trackId:state.selectedTrackId||null});return; }
   if(keyboardModes[activeInstrumentView]==='launchpad') { const note=48+(index%16); playInstrumentNote('pad',note,velocity); held.set(key,{note,type:'pad',trackId:state.selectedTrackId||null});return; }
-  const note=quantizedNote(index);playInstrumentNote(instrumentTone,note,velocity);held.set(key,{note,type:instrumentTone,trackId:state.selectedTrackId||null});
+  const selectedTrack=state.tracks.find(track=>track.id===state.selectedTrackId);const tone=selectedTrack?.kind==='midi'?(selectedTrack.instrumentTone||instrumentTone):instrumentTone;const note=quantizedNote(index);playInstrumentNote(tone,note,velocity);held.set(key,{note,type:tone,trackId:state.selectedTrackId||null});
 }
 function noteOff(key) { const item=held.get(key);if(!item)return;if(item.note!==undefined)stopInstrumentNote(item.note,item.type||null,item.trackId||null);held.delete(key); }
 function renderInstrumentPanel(host, mode) {
