@@ -10,7 +10,7 @@ import { mountCreative } from './creative.js';
 import { mountLaunchpad } from './launchpad.js';
 import { mountTools } from './tools.js';
 import { mountRecordingStudio } from './recording-studio.js';
-import { mountVideoStudio } from './video-studio.js';
+import { mountVideoStudio } from './video-studio.js?v=9.6.0';
 import { mountGearLibrary } from './gear-library.js';
 import { mountWorkspaceToolbars } from './workspace-toolbars-v813.js';
 import { mountNotchLed } from './notch-led.js';
