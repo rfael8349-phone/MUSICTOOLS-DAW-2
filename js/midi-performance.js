@@ -81,7 +81,7 @@ function renderTouchInstrument(){
 function makeTrack(){
  let track=state.tracks.find(t=>t.id===state.selectedTrackId&&t.kind==='midi');
  if(!track)track=createTrack('midi',bank==='drum'?'Batería MIDI':'Instrumento MIDI');
- track.instrumentRole=bank==='drum'||bank==='pad'?'drums':'instrument';
+ track.instrumentRole=bank==='drum'||bank==='pad'?'drums':'instrument';track.instrument=bank;
  state.selectedTrackId=track.id;
  return track;
 }
@@ -122,9 +122,8 @@ export function mountMidiPerformanceDesk(target){
  };
  const rec=el('button','record-main-button','●  GRABAR INTERPRETACIÓN');rec.type='button';rec.onclick=async()=>{
   if(recording){await stopRecording();rec.textContent='●  GRABAR INTERPRETACIÓN';rec.classList.remove('is-recording');return;}
-  if((!access&&!nativeMode)||!attached.size){toast('Conecta primero un controlador MIDI');return;}
   const track=makeTrack();recording={trackId:track.id,started:performance.now(),startSec:Math.max(0,state.playhead),notes:[]};active.clear();
-  rec.textContent='■  FINALIZAR MIDI';rec.classList.add('is-recording');setStatus('GRABANDO · '+track.name,true);toast('Grabación MIDI iniciada · toca acordes, notas o ritmos');
+  rec.textContent='■  FINALIZAR MIDI';rec.classList.add('is-recording');setStatus(attached.size?'GRABANDO MIDI · '+track.name:'GRABANDO TECLADO TÁCTIL · '+track.name,true);toast(attached.size?'Grabación MIDI iniciada · toca tu controlador':'Grabación MIDI táctil iniciada · toca el instrumento virtual');
  };
  const stop=el('button','btn','■ DETENER');stop.type='button';stop.onclick=async()=>{if(recording){await stopRecording();rec.textContent='●  GRABAR INTERPRETACIÓN';rec.classList.remove('is-recording');}};
  actions.append(connect,rec,stop);card.append(actions);
