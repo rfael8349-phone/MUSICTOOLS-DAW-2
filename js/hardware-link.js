@@ -112,7 +112,7 @@ export function mountHardwareLink(host){
         access.onstatechange=()=>{list.querySelectorAll('.hw-device-row').forEach(n=>n.remove());[...access.inputs.values()].forEach(p=>addDevice('MIDI IN · '+p.name,p.state));[...access.outputs.values()].forEach(p=>addDevice('MIDI OUT · '+p.name,p.state));};
       }else if(action==='usb'){
         if(!caps.usb)throw new Error('WebUSB no está disponible en este navegador o dispositivo.');
-        const device=await navigator.usb.requestDevice({filters:[]}).catch(async()=>navigator.usb.requestDevice({acceptAllDevices:true}));
+        const device=await navigator.usb.requestDevice({acceptAllDevices:true});
         addDevice(device.productName||'Dispositivo USB',[device.manufacturerName,device.serialNumber?'N.º de serie disponible':''].filter(Boolean).join(' · ')||'Dispositivo autorizado. Aún requiere controlador compatible.');
       }else if(action==='audio'){
         if(!caps.audio)throw new Error('La API de audio no está disponible.');
