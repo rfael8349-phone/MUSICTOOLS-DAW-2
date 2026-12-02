@@ -107,8 +107,7 @@ function wireNavigation() {
       if (target === 'gear') mountGearLibrary();
       if (target === 'hardware') mountHardwareLink(byId('hardware-link-host'));
       if (target === 'performance') mountPerformanceCenter(byId('performance-center-host'), preloadInstrumentSamples);
-      if (target === 'studio') mountRecordingStudio();
-      if (target === 'video') mountVideoStudio(byId('video-studio-host'));
+
       const more=btn.closest('.workspace-more'); if(more)more.open=false;
     });
   }
@@ -177,8 +176,7 @@ async function boot() {
     mountCreative();
     mountLaunchpad();
     mountTools();
-    mountRecordingStudio();
-    mountVideoStudio(byId('video-studio-host'));
+
     mountGearLibrary();
     playlist.renderMixer();
     mountWorkspaceToolbars();
@@ -196,7 +194,7 @@ async function boot() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=9.8.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
+    navigator.serviceWorker.register('service-worker.js?v=10.0.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
   }
 }
 
