@@ -11,6 +11,8 @@ function attachClose(details){
 }
 function initCloseControls(){
  document.querySelectorAll('details').forEach(attachClose);
+ const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches?.('details'))attachClose(node);node.querySelectorAll?.('details').forEach(attachClose);} )));
+ observer.observe(document.body,{childList:true,subtree:true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details[open]').forEach(d=>d.open=false);});
  document.addEventListener('pointerdown',e=>{document.querySelectorAll('details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
 }
