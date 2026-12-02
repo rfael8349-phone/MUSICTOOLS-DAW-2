@@ -15,6 +15,7 @@ import { mountGearLibrary } from './gear-library.js';
 import { mountWorkspaceToolbars } from './workspace-toolbars-v813.js';
 import { mountNotchLed } from './notch-led.js';
 import { initCloseControls } from './ui-close-v9.js';
+import { mountHardwareLink } from './hardware-link.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -105,6 +106,7 @@ function wireNavigation() {
       if (target === 'samples') mountSamples();
       if (target === 'mixer') playlist.renderMixer();
       if (target === 'gear') mountGearLibrary();
+      if (target === 'hardware') mountHardwareLink(byId('hardware-link-host'));
       if (target === 'studio') mountRecordingStudio();
       if (target === 'video') mountVideoStudio(byId('video-studio-host'));
       const more=btn.closest('.workspace-more'); if(more)more.open=false;
