@@ -19,7 +19,7 @@ export function getPerformanceMode(){return safeRead();}
 export function getEffectivePerformanceMode(){
  const selected=safeRead();return selected==='auto'?getPerformanceInfo().suggested:selected;
 }
-export function shouldPreloadSamples(){return getEffectivePerformanceMode()==='studio'&&!getPerformanceInfo().saveData;}
+export function shouldPreloadSamples(){return getPerformanceMode()==='studio'&&!getPerformanceInfo().saveData;}
 export function applyPerformanceMode(){
  const mode=getEffectivePerformanceMode();document.body.dataset.performance=mode;
  document.documentElement.dataset.performance=mode;
