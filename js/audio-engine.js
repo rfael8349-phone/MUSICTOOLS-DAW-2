@@ -13,13 +13,16 @@ export function getMasterGain(){getContext();return master;}
 export function getMasterLevel(){getContext();const data=new Uint8Array(masterAnalyser.fftSize);masterAnalyser.getByteTimeDomainData(data);let sum=0;for(const value of data){const sample=(value-128)/128;sum+=sample*sample;}return Math.min(1,Math.sqrt(sum/data.length)*3.6);}
 export function getMasterPeakDb(){getContext();const data=new Float32Array(masterAnalyser.fftSize);masterAnalyser.getFloatTimeDomainData(data);let peak=0;for(const sample of data)peak=Math.max(peak,Math.abs(sample));return peak>0?20*Math.log10(peak):-60;}
 function makeChannel(trackId){
- const input=ctx.createGain(),filters=[80,250,1000,4000,10000].map((freq)=>{const f=ctx.createBiquadFilter();f.type='peaking';f.frequency.value=freq;f.Q.value=.85;return f;});
+ // Signal flow: channel fader -> input preamp -> 5-band EQ -> compressor -> FX -> pan -> meter -> master.
+ const input=ctx.createGain(),preamp=ctx.createGain(),fader=ctx.createGain();
+ const filters=[80,250,1000,4000,10000].map((freq)=>{const f=ctx.createBiquadFilter();f.type='peaking';f.frequency.value=freq;f.Q.value=.85;return f;});
  const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=18;compressor.ratio.value=3;compressor.attack.value=.008;compressor.release.value=.18;
  const panner=ctx.createStereoPanner?ctx.createStereoPanner():null;
- const analyser=ctx.createAnalyser();analyser.fftSize=256;
- const ch={gain:input,filters,compressor,panner,analyser,fxNodes:[],fxSignature:''};
- let node=input;for(const f of filters){node.connect(f);node=f;}node.connect(compressor);node=compressor;if(panner){node.connect(panner);panner.connect(analyser);}else node.connect(analyser);analyser.connect(master);
- channels.set(trackId,ch);return ch;
+ const analyser=ctx.createAnalyser();analyser.fftSize=256;analyser.smoothingTimeConstant=.72;
+ const ch={gain:input,preamp,filters,compressor,panner,fader,analyser,fxNodes:[],fxSignature:''};
+ let node=input;node.connect(preamp);node=preamp;for(const f of filters){node.connect(f);node=f;}node.connect(compressor);
+ if(panner){compressor.connect(panner);panner.connect(fader);}else compressor.connect(fader);
+ fader.connect(analyser);analyser.connect(master);channels.set(trackId,ch);return ch;
 }
 export function ensureChannel(trackId){getContext();return channels.get(trackId)||makeChannel(trackId);}
 function buildFx(ch,track){
@@ -28,7 +31,7 @@ function buildFx(ch,track){
  if(signature===ch.fxSignature)return;
  for(const n of ch.fxNodes){try{n.disconnect();}catch{}try{if(typeof n.stop==='function')n.stop();}catch{}}
  ch.fxNodes=[];
- const tail=ch.panner||ch.analyser;
+ const tail=ch.panner||ch.fader;
  // Rewire compressor through the enabled effect chain to the channel output.
  try{ch.compressor.disconnect();}catch{}
  let node=ch.compressor;
@@ -70,25 +73,44 @@ function buildFx(ch,track){
    const dry=ctx.createGain(),wet=ctx.createGain(),sum=ctx.createGain();
    const mix=Math.max(0,Math.min(1,Number(fx.mix??.35)));
    dry.gain.value=1-mix;wet.gain.value=mix;
-   node.connect(dry);node.connect(effect);if(!effectOutput)effect.connect(wet);
-   dry.connect(sum);wet.connect(sum);node=sum;
+   node.connect(dry);node.connect(effect);
+   // One wet connection only: the previous graph connected simple effects twice,
+   // unintentionally boosting their wet signal by roughly 6 dB.
    (effectOutput||effect).connect(wet);
+   dry.connect(sum);wet.connect(sum);node=sum;
    ch.fxNodes.push(effect,dry,wet,sum);
   }
  }
  node.connect(tail);ch.fxSignature=signature;
 }
 export function updateChannel(track){
- const ch=ensureChannel(track.id);
- ch.gain.gain.setTargetAtTime(Math.max(0,Number(track.volume??1)),ctx.currentTime,.012);
- if(ch.panner)ch.panner.pan.setTargetAtTime(Math.max(-1,Math.min(1,Number(track.pan)||0)),ctx.currentTime,.012);
- const eq=track.eq||{};const vals=[eq.low,eq.lowMid,eq.mid,eq.highMid,eq.high];
- ch.filters.forEach((f,i)=>f.gain.setTargetAtTime(Number(vals[i])||0,ctx.currentTime,.02));
- if(track.compressor?.enabled){ch.compressor.threshold.value=Number(track.compressor.threshold??-18);ch.compressor.ratio.value=Number(track.compressor.ratio??3);}else{ch.compressor.threshold.value=0;ch.compressor.ratio.value=1;}
- buildFx(ch,track);
+ if(!track)return;
+ getContext();
+ // Re-evaluate every strip so changing M/S on one channel updates all live MIDI
+ // and monitoring paths immediately, not just the selected strip.
+ const soloActive=state.tracks.some(t=>t.solo);
+ for(const current of state.tracks){
+  const ch=ensureChannel(current.id),now=ctx.currentTime;
+  const audible=!current.mute&&(!soloActive||current.solo);
+  const level=Math.max(0,Number(current.volume??1))*(audible?1:0);
+  ch.fader.gain.setTargetAtTime(level,now,.012);
+  const preampDb=Math.max(-36,Math.min(36,Number(current.inputGainDb)||0));
+  ch.preamp.gain.setTargetAtTime(Math.pow(10,preampDb/20),now,.012);
+  if(ch.panner)ch.panner.pan.setTargetAtTime(Math.max(-1,Math.min(1,Number(current.pan)||0)),now,.012);
+  const eq=current.eq||{};const vals=[eq.low,eq.lowMid,eq.mid,eq.highMid,eq.high];
+  ch.filters.forEach((f,i)=>f.gain.setTargetAtTime(Math.max(-18,Math.min(18,Number(vals[i])||0)),now,.02));
+  if(current.compressor?.enabled){
+   ch.compressor.threshold.value=Number(current.compressor.threshold??-18);
+   ch.compressor.ratio.value=Number(current.compressor.ratio??3);
+   ch.compressor.knee.value=Number(current.compressor.knee??18);
+   ch.compressor.attack.value=Math.max(.001,Number(current.compressor.attack??.008));
+   ch.compressor.release.value=Math.max(.01,Number(current.compressor.release??.18));
+  }else{ch.compressor.threshold.value=0;ch.compressor.ratio.value=1;}
+  buildFx(ch,current);
+ }
 }
 export function getChannelLevel(trackId){const ch=channels.get(trackId);if(!ch)return 0;const data=new Uint8Array(ch.analyser.fftSize);ch.analyser.getByteTimeDomainData(data);let sum=0;for(const v of data){const x=(v-128)/128;sum+=x*x;}return Math.min(1,Math.sqrt(sum/data.length)*3.2);}
-export function removeChannel(trackId){const ch=channels.get(trackId);if(ch){for(const n of [ch.gain,...ch.filters,ch.compressor,ch.panner,ch.analyser,...ch.fxNodes])if(n)try{n.disconnect();}catch{}channels.delete(trackId);}}
+export function removeChannel(trackId){const ch=channels.get(trackId);if(ch){for(const n of [ch.gain,ch.preamp,...ch.filters,ch.compressor,ch.panner,ch.fader,ch.analyser,...ch.fxNodes])if(n)try{n.disconnect();}catch{}channels.delete(trackId);}}
 export function playClick(when,accent=false){getContext();const src=ctx.createBufferSource();src.buffer=clickBuffer;const g=ctx.createGain();g.gain.value=accent?1:.6;src.connect(g);g.connect(metronomeGain);src.start(when);}
 function makeClickBuffer(c){const dur=.05,sr=c.sampleRate,b=c.createBuffer(1,Math.floor(sr*dur),sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const t=i/sr;d[i]=Math.sin(2*Math.PI*1000*t)*Math.exp(-t*60);}return b;}
 export async function schedulePlayback(fromSec,windowSec=30,isCurrent=()=>true){
