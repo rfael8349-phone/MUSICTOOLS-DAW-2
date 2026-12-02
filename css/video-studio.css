@@ -100,3 +100,48 @@
  .vs-btn,.vs-primary,.vs-record,.vs-stop,.vs-select,.vs-file-label{min-height:44px}
  .vs-check input{width:20px;height:20px}
 }
+
+
+/* V9.5 — camera-first video desk. Keep the camera as the primary surface;
+   settings remain in a native disclosure and recording lanes follow below. */
+#view-video{overflow:auto;overscroll-behavior:contain}
+#view-video .video-studio{width:100%;max-width:1180px;margin:0 auto;padding:clamp(10px,2vw,22px);gap:12px}
+#view-video .video-studio-head{display:grid;grid-template-columns:1fr;gap:4px}
+#view-video .video-studio-head h2{margin:2px 0;font-size:clamp(18px,2.4vw,25px)}
+#view-video .video-studio-head p{margin:0}
+#view-video .vs-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#view-video .vs-preview-card{padding:10px}
+#view-video .vs-preview-wrap{width:100%;height:clamp(240px,52vh,620px);min-height:220px;aspect-ratio:16/9;border-radius:13px}
+#view-video .vs-preview{width:100%;height:100%;object-fit:contain}
+#view-video .vs-actions{margin-top:8px}
+#view-video .vs-camera-settings{display:block;margin-top:10px;padding:0;border:1px solid var(--border);border-radius:11px;background:var(--bg-3);overflow:hidden}
+#view-video .vs-camera-settings>summary{display:flex;align-items:center;min-height:42px;padding:0 12px;font-size:11px;font-weight:850;letter-spacing:.08em;cursor:pointer;list-style:none}
+#view-video .vs-camera-settings>summary::-webkit-details-marker{display:none}
+#view-video .vs-camera-settings>summary:after{content:"＋";margin-left:auto;color:var(--cyan)}
+#view-video .vs-camera-settings[open]>summary:after{content:"−"}
+#view-video .vs-camera-settings>*:not(summary){margin-inline:12px}
+#view-video .vs-camera-settings>.vs-field:first-of-type{margin-top:10px}
+#view-video .vs-camera-settings>.vs-note{margin-bottom:12px}
+#view-video .vs-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:12px}
+#view-video .vs-controls h3{margin:4px 0 2px;padding-bottom:8px;border-bottom:1px solid var(--border);font-size:11px}
+#view-video .vs-controls .vs-file-label{margin-top:4px}
+#view-video .vs-controls .vs-separator{margin:8px 0}
+#view-video .vs-record-card{margin-top:0}
+#view-video .vs-result{overflow-wrap:anywhere}
+#view-video .vs-download{min-height:42px}
+#view-video .vs-result-video{max-height:55vh}
+@media(min-width:900px){
+ #view-video .vs-preview-wrap{height:min(62vh,680px)}
+ #view-video .vs-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
+ #view-video .vs-controls>h3:first-child{grid-column:1/-1}
+ #view-video .vs-controls>.vs-separator{grid-column:1/-1}
+ #view-video .vs-controls>.vs-device-manager{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #view-video .video-studio{padding:7px;gap:7px}
+ #view-video .vs-preview-wrap{height:58vh;min-height:170px}
+ #view-video .vs-card{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ #view-video .vs-preview-wrap{transition:none}
+}
