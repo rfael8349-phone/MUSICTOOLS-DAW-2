@@ -1,8 +1,8 @@
 {
-  "name": "MUSICTOOL DAW V9.2.0",
+  "name": "MUSICTOOL DAW V9.3.0",
   "short_name": "MUSICTOOL",
-  "description": "Low-resource adaptive DAW for recycled tablets, older iPads and affordable PCs, with universal hardware integration.",
-  "start_url": "./index.html?v=9.2.0",
+  "description": "Professional responsive adaptive DAW for recycled tablets, older iPads and affordable PCs, with universal hardware integration.",
+  "start_url": "./index.html?v=9.3.0",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
