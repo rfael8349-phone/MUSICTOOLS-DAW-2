@@ -40,3 +40,11 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
 .v9-check input{width:20px;height:20px}
 @media(min-width:700px){.v9-channel-strip{flex-basis:132px;min-width:132px;max-width:132px}.v9-fader-area{min-height:240px}.v9-vertical-fader{max-height:460px}}
 @media(display-mode:standalone){#app{height:100%;height:100dvh;padding-top:0}#bottomnav{padding-bottom:max(5px,var(--v9-safe-bottom))}}
+
+.v9-input-map{display:flex;flex-direction:column;gap:7px;margin-bottom:8px;padding:8px;border:1px solid #334752;border-radius:8px;color:#cbd9df;font-size:10px}
+.v9-input-map .v9-role-select{min-height:38px}
+.v9-input-map .v9-kit-button{width:100%}
+.v9-channel-drawer>.v9-drawer-head{position:sticky;top:0;z-index:2;padding:4px 0;background:rgba(12,20,26,.98)}
+.v9-channel-drawer .v9-window-close{margin-left:auto}
+.edit-tools-panel>.v9-window-close,.toolbar-more-menu>.v9-window-close,.workspace-more-menu>.v9-window-close{position:sticky;top:2px;z-index:4;margin-left:auto}
+.midi-roll-host>.v9-window-close{position:sticky;top:0;z-index:4;margin-left:auto}
