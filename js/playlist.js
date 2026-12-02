@@ -421,7 +421,7 @@ function renderClip(track, clip) {
       clip.sourceOffsetSec=drag.originalOffset+trim;
       clip.lengthSec=drag.originalLength-trim;
     }else{
-      const proposed=snapTime(drag.originalLength+delta);
+      const proposed=snapTime(drag.originalStart+drag.originalLength+delta)-drag.originalStart;
       const maxLength=Math.max(minLength,clip.audioBuffer.duration-drag.originalOffset);
       clip.lengthSec=Math.max(minLength,Math.min(maxLength,proposed));
     }
