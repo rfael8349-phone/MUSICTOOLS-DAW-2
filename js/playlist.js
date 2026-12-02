@@ -77,6 +77,22 @@ export function mount() {
   };
   document.getElementById('btn-add-track').addEventListener('click', addAudioTrack);
   document.getElementById('btn-add-audio-track').addEventListener('click', addAudioTrack);
+  const addInstrumentButton=document.getElementById('btn-add-instrument-track');
+  const instrumentChoice=document.getElementById('new-instrument-type');
+  if(addInstrumentButton&&instrumentChoice){
+    addInstrumentButton.addEventListener('click',()=>{
+      const names={piano:'Piano',guitar:'Guitarra eléctrica',acoustic:'Guitarra acústica',bass:'Bajo',synth:'Sintetizador'};
+      const tone=instrumentChoice.value||'piano';
+      const track=createTrack('midi',names[tone]||'Instrumento MIDI');
+      track.instrumentTone=tone;
+      track.instrumentRole='midi';
+      state.selectedTrackId=track.id;
+      refreshAll();
+      renderMixer();
+      saveProject();
+      toast('Pista de instrumento creada · '+(names[tone]||'MIDI')+' · abre ESTUDIO para tocar y grabar');
+    });
+  }
 
   refreshAll();
 }
