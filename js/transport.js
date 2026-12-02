@@ -155,7 +155,7 @@ export async function startRecord() {
 
     // The backing track has continued throughout the four-beat count-in.
     // Recording uses count-in only; the continuous metronome stays off.
-    await startRecording({ monitor: false, inputGainDb: track.inputGainDb ?? state.inputGainDb ?? 0, inputDeviceId: track.inputDeviceId || null });
+    await startRecording({ monitor: !!state.inputMonitor, inputGainDb: track.inputGainDb ?? state.inputGainDb ?? 0, inputDeviceId: track.inputDeviceId || null });
     if (startToken !== recordStartToken || !state.isPlaying) {
       await stopRecording();
       clearRecordArm();
