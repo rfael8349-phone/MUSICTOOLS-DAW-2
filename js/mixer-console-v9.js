@@ -1,6 +1,7 @@
 // MUSICTOOL V9 — vertical hardware-style channel console. Existing engine and project state remain authoritative.
 import { state, createTrack } from './state.js';
-import { updateChannel, setMasterVolume } from './audio-engine.js';
+import { updateChannel, setMasterVolume, getChannelLevel } from './audio-engine.js';
+import { requestMic, listAudioInputs } from './recorder.js';
 import { saveProject } from './storage.js';
 import { toast } from './transport.js';
 const $=id=>document.getElementById(id);
@@ -18,10 +19,16 @@ function control(label,min,max,step,value,apply,unit=''){
  input.addEventListener('change',persist);row.append(input,out);wrap.append(row);return wrap;
 }
 function makeDrawer(track){
+ track.eq ||= {low:0,lowMid:0,mid:0,highMid:0,high:0};track.effects ||= [];track.compressor ||= {enabled:false,threshold:-18,ratio:3};track.inputGainDb ??= 0;track.volume ??= 1;track.pan ??= 0;
  const drawer=el('section','v9-channel-drawer');drawer.setAttribute('aria-label','Configuración de '+track.name);
  const head=el('header','v9-drawer-head');head.append(el('strong','','CONFIGURACIÓN · '+track.name));
  const close=el('button','v9-window-close','×');close.type='button';close.setAttribute('aria-label','Cerrar configuración');close.onclick=()=>drawer.remove();head.append(close);drawer.append(head);
  const grid=el('div','v9-drawer-grid');
+ const inputBox=el('section','v9-input-map');inputBox.append(el('strong','','ASIGNACIÓN DE ENTRADA'));
+ const device=el('select','v9-role-select');device.setAttribute('aria-label','Entrada física asignada');const defaultOption=el('option','','Entrada predeterminada');defaultOption.value='';device.append(defaultOption);device.value=track.inputDeviceId||'';
+ device.onchange=()=>{track.inputDeviceId=device.value||null;persist();};
+ const refresh=el('button','v9-kit-button','DETECTAR MICRÓFONOS / ENTRADAS');refresh.type='button';refresh.onclick=async()=>{try{await requestMic(track.inputDeviceId||null);const inputs=await listAudioInputs();device.replaceChildren(defaultOption);inputs.forEach((d,i)=>{const o=el('option','',d.label||('Entrada '+(i+1)));o.value=d.deviceId;device.append(o);});device.value=track.inputDeviceId||'';toast('Entradas disponibles: '+inputs.length);}catch(e){toast(e.message||'No se pudieron consultar las entradas');}};
+ inputBox.append(device,refresh);drawer.append(inputBox);
  grid.append(control('GANANCIA DE ENTRADA',-24,24,.5,track.inputGainDb??0,v=>{track.inputGainDb=v;updateChannel(track);},' dB'));
  grid.append(control('PANORÁMICA',-1,1,.01,track.pan??0,v=>{track.pan=v;updateChannel(track);}));
  for(const [key,label] of [['low','GRAVES · 80 Hz'],['lowMid','MEDIOS-GRAVES · 250 Hz'],['mid','MEDIOS · 1 kHz'],['highMid','MEDIOS-AGUDOS · 4 kHz'],['high','AGUDOS · 10 kHz']])grid.append(control(label,-18,18,.5,track.eq?.[key]??0,v=>{track.eq[key]=v;updateChannel(track);},' dB'));
@@ -60,7 +67,8 @@ export function renderMixerV9(){
  add.innerHTML='<option value="">＋ AÑADIR CANAL</option>'+roles.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('');
  add.onchange=()=>{if(add.value){const role=add.value;addChannel(role,({guitar:'Guitarra',voice:'Voz',bass:'Bajo','drum-mic':'Micrófono',keyboard:'Teclado',line:'Entrada línea',aux:'Auxiliar'})[role]);add.value='';}};toolbar.append(add);
  const kit=el('button','v9-kit-button','＋ BATERÍA ACÚSTICA · 10 MICRÓFONOS');kit.type='button';kit.onclick=addAcousticDrumKit;toolbar.append(kit);host.append(toolbar);
- const bank=el('div','v9-channel-bank');state.tracks.forEach(track=>bank.append(makeStrip(track)));
+ const bank=el('div','v9-channel-bank');state.tracks.forEach(track=>{track.eq ||= {low:0,lowMid:0,mid:0,highMid:0,high:0};track.effects ||= [];track.compressor ||= {enabled:false,threshold:-18,ratio:3};track.inputGainDb ??= 0;track.volume ??= 1;track.pan ??= 0;updateChannel(track);bank.append(makeStrip(track));});
  const master=el('article','v9-channel-strip v9-master-strip');master.append(el('header','v9-strip-head','MASTER'));
  master.append(control('SALIDA',0,1.5,.01,state.masterVolume??.9,v=>setMasterVolume(v),''));bank.append(master);host.append(bank);
+ meterTimer=setInterval(()=>{bank.querySelectorAll('.v9-channel-strip[data-track-id]').forEach(strip=>{const fill=strip.querySelector('.v9-strip-meter i');if(fill)fill.style.height=(getChannelLevel(strip.dataset.trackId)*100).toFixed(1)+'%';});},70);
 }
