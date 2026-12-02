@@ -70,7 +70,7 @@ function renderTouchInstrument(){
   const key=el('button',bank==='drum'||bank==='pad'?'midi-touch-pad':'midi-touch-key'+(black?' black':''),bank==='drum'||bank==='pad'?['KICK','SNARE','CLOSED HH','OPEN HH','TOM 1','TOM 2','TOM 3','CRASH','RIDE','CLAP','PERC 1','PERC 2','PERC 3','PERC 4','PERC 5','PERC 6'][i]:names[pitch%12]);
   key.type='button';key.setAttribute('aria-label',(bank==='drum'||bank==='pad'?'Pad ':'Nota ')+pitch);
   const token='touch:'+pitch;
-  const on=e=>{e.preventDefault();if(heldKeys.has(token))return;resume();heldKeys.set(token,key);key.classList.add('pressed');playInstrumentNote(bank,pitch,bank==='drum'||bank==='pad'?.88:.76);};
+  const on=e=>{e.preventDefault();if(heldKeys.has(token))return;resume();heldKeys.set(token,key);key.classList.add('pressed');playInstrumentNote(bank,pitch,(bank==='drum'||bank==='pad') ? .88 : .76);};
   const off=e=>{if(e)e.preventDefault();if(!heldKeys.has(token))return;heldKeys.delete(token);key.classList.remove('pressed');stopInstrumentNote(pitch,bank,state.selectedTrackId);};
   key.addEventListener('pointerdown',on);key.addEventListener('pointerup',off);key.addEventListener('pointercancel',off);key.addEventListener('lostpointercapture',off);
   key.addEventListener('pointerdown',e=>{try{key.setPointerCapture(e.pointerId);}catch{}});
