@@ -312,7 +312,7 @@ function renderSyncedTimeline(result,parts,stamp){
     const linkedRaw=editDecisions.filter(e=>e.type==='remove-range'&&e.linked&&lanes.every(k=>e.tracks.includes(k))).sort((a,b)=>a.startSec-b.startSec);
     const linkedCuts=[];
     for(const cut of linkedRaw){const prev=linkedCuts[linkedCuts.length-1];if(prev&&cut.startSec<=prev.endSec)prev.endSec=Math.max(prev.endSec,cut.endSec);else linkedCuts.push({...cut});}
-    const partialCuts=editDecisions.filter(e=>e.type==='remove-range'&&!linkedCuts.includes(e));
+    const partialCuts=editDecisions.filter(e=>e.type==='remove-range'&&!(e.linked&&lanes.every(k=>e.tracks.includes(k))));
     const totalRemoved=linkedCuts.reduce((sum,e)=>sum+Math.max(0,e.endSec-e.startSec),0);
     const outputDuration=Math.max(.05,duration-totalRemoved);
     const toSourceTime=(outTime)=>{
