@@ -198,7 +198,7 @@ async function boot() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=9.4.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
+    navigator.serviceWorker.register('service-worker.js?v=9.8.0',{updateViaCache:'none'}).catch((err) => console.warn('Service worker:', err));
   }
 }
 
