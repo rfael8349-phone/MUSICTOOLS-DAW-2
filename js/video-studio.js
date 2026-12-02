@@ -2,8 +2,8 @@
 import { toast } from './transport.js';
 
 const $ = (id) => document.getElementById(id);
-let host, cameraStream, inputStream, audioContext, inputGain, trackGain, mixDestination;
-let mediaRecorder, chunks = [], currentTrackUrl = null, audioSource = null, recordingUrl = null;
+let host, cameraStream, inputStream, audioContext, inputGain, trackGain, mixDestination, inputDestination, trackDestination;
+let recorders = {}, recordingParts = {}, currentTrackUrl = null, audioSource = null, recordingUrl = null, recordingStartedAt = 0;
 let tracks = [], selectedTrack = -1, facing = 'environment', isRecording = false;
 
 const make = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; };
@@ -52,19 +52,20 @@ function buildUI(){
   const gridOverlay=make('div','vs-grid-overlay');gridOverlay.id='vs-grid-overlay';previewWrap.append(gridOverlay);
 
   const controls=make('section','vs-card vs-controls');
-  controls.append(make('h3','','01 · PISTA DE ACOMPAÑAMIENTO'));
+  controls.append(make('h3','','01 · ENTRADA DE INSTRUMENTO / VOZ'));
+  const backingTitle=make('h3','vs-lane-heading','02 · BACKING TRACK / INSTRUMENTAL');
   const fileLabel=make('label','vs-file-label','＋ AÑADIR MP3 / WAV / M4A');fileLabel.htmlFor='vs-files';
   const files=make('input');files.type='file';files.id='vs-files';files.accept='audio/*,.mp3,.wav,.m4a,.aac,.ogg';files.multiple=true;files.hidden=true;
   const playlist=make('div','vs-playlist');playlist.id='vs-playlist';
   const player=make('audio','vs-audio');player.id='vs-audio';player.preload='metadata';player.controls=true;
   const trackVol=make('label','vs-range-label');trackVol.append(make('span','','VOLUMEN DE PISTA'));const trackRange=make('input');trackRange.type='range';trackRange.min='0';trackRange.max='1.5';trackRange.step='.01';trackRange.value='1';trackRange.id='vs-track-volume';const trackOut=make('output','','100%');trackOut.id='vs-track-out';trackVol.append(trackRange,trackOut);
-  controls.append(fileLabel,files,playlist,player,trackVol,make('div','vs-separator'),make('h3','','02 · ENTRADA DE AUDIO'));
+  controls.append(fileLabel,files,playlist,player,trackVol,make('div','vs-separator'));
   const inputSelect=make('select','vs-select');inputSelect.id='vs-input';const defaultInput=make('option','','Micrófono / entrada predeterminada');defaultInput.value='';inputSelect.append(defaultInput);
   const inputLabel=make('label','vs-field');inputLabel.append(make('span','','INTERFAZ USB / MOOER M1'),inputSelect);
   const inputActions=make('div','vs-actions');const connectBtn=make('button','vs-btn','↗ CONECTAR ENTRADA');connectBtn.id='vs-connect';const refreshBtn=make('button','vs-btn','↻ DETECTAR');refreshBtn.id='vs-refresh';inputActions.append(connectBtn,refreshBtn);
   const inputVol=make('label','vs-range-label');inputVol.append(make('span','','NIVEL DE GUITARRA / MICRÓFONO'));const inputRange=make('input');inputRange.type='range';inputRange.min='0';inputRange.max='2';inputRange.step='.01';inputRange.value='1';inputRange.id='vs-input-volume';const inputOut=make('output','','100%');inputOut.id='vs-input-out';inputVol.append(inputRange,inputOut);
   const note=make('p','vs-note','En iPhone, la entrada MOOER solo aparecerá si iOS la expone como dispositivo de audio USB. La web no puede forzar el reconocimiento del adaptador.');
-  controls.append(inputLabel,inputActions,inputVol,note);
+  controls.append(inputLabel,inputActions,inputVol,note,make('div','vs-separator'),backingTitle);
   const devicePanel=make('details','vs-device-manager');devicePanel.id='vs-device-manager';devicePanel.open=false;
   devicePanel.append(make('summary','vs-device-head','DEVICE MANAGER · UNIVERSAL'));
   const deviceSummary=make('div','vs-device-summary');deviceSummary.id='vs-device-summary';devicePanel.append(deviceSummary);
@@ -102,9 +103,9 @@ function buildUI(){
 }
 
 async function ensureAudio(){
-  if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();mixDestination=audioContext.createMediaStreamDestination();}
+  if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();mixDestination=audioContext.createMediaStreamDestination();trackDestination=audioContext.createMediaStreamDestination();inputDestination=audioContext.createMediaStreamDestination();}
   if(audioContext.state==='suspended')await audioContext.resume();
-  if(!audioSource){audioSource=audioContext.createMediaElementSource($('vs-audio'));trackGain=audioContext.createGain();trackGain.gain.value=Number($('vs-track-volume')?.value||1);audioSource.connect(trackGain);trackGain.connect(mixDestination);trackGain.connect(audioContext.destination);}
+  if(!audioSource){audioSource=audioContext.createMediaElementSource($('vs-audio'));trackGain=audioContext.createGain();trackGain.gain.value=Number($('vs-track-volume')?.value||1);audioSource.connect(trackGain);trackGain.connect(trackDestination);trackGain.connect(mixDestination);trackGain.connect(audioContext.destination);}
 }
 async function startCamera(){
   try{
@@ -196,7 +197,7 @@ async function connectInput(){
     await ensureAudio();stopStream(inputStream);
     const id=$('vs-input').value;
     inputStream=await navigator.mediaDevices.getUserMedia({audio:{...(id?{deviceId:{exact:id}}:{}),echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},video:false});
-    const source=audioContext.createMediaStreamSource(inputStream);inputGain=audioContext.createGain();inputGain.gain.value=Number($('vs-input-volume').value);source.connect(inputGain);inputGain.connect(mixDestination);inputGain.connect(audioContext.destination);
+    const source=audioContext.createMediaStreamSource(inputStream);inputGain=audioContext.createGain();inputGain.gain.value=Number($('vs-input-volume').value);source.connect(inputGain);inputGain.connect(inputDestination);inputGain.connect(mixDestination);inputGain.connect(audioContext.destination);
     await refreshInputs();$('vs-status').textContent='●  ENTRADA CONECTADA · '+(inputStream.getAudioTracks()[0]?.label||'AUDIO USB / MICRÓFONO');
     toast('Entrada de audio conectada');
   }catch(e){$('vs-status').textContent='NO SE PUDO CONECTAR LA ENTRADA';toast(e.message||'No se pudo acceder a la entrada de audio');}
@@ -215,36 +216,86 @@ function selectTrack(i){
   const player=$('vs-audio');player.pause();currentTrackUrl=t.url;player.src=t.url;player.load();
   renderPlaylist();ensureAudio().catch(console.warn);
 }
+function createPartRecorder(key,stream,mimeCandidates,options={}){
+  if(!stream?.getTracks?.().some(track=>track.readyState==='live'))return null;
+  const mime=mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type));
+  if(!mime)throw new Error('Formato de grabación no compatible para '+key+'.');
+  const chunks=[];
+  const recorder=new MediaRecorder(stream,{mimeType:mime,...options});
+  recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};
+  recorder.onstop=()=>{recordingParts[key]={blob:new Blob(chunks,{type:mime}),mime,startedAt:recordingStartedAt};finishWhenAllPartsStopped();};
+  recorder.start(500);
+  return recorder;
+}
+function finishWhenAllPartsStopped(){
+  if(Object.values(recorders).some(recorder=>recorder&&recorder.state!=='inactive'))return;
+  const parts=Object.entries(recordingParts);
+  if(!parts.length)return;
+  finishRecording();
+}
 async function startVideoRecording(){
   if(isRecording)return;
   if(!cameraStream){toast('Activa primero la cámara');return;}
   if(!tracks.length){toast('Importa una pista instrumental');return;}
+  if(!inputStream){toast('Conecta primero la entrada de instrumento o micrófono');return;}
   try{
     await ensureAudio();
     const audio=$('vs-audio');if(!audio.src&&selectedTrack>=0)selectTrack(selectedTrack);
-    if(!audio.src){toast('Selecciona una pista');return;}
-    const mimeCandidates=$('vs-format').value==='mp4'?['video/mp4;codecs=h264,aac','video/mp4']: $('vs-format').value==='webm'?['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=h264,aac','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
-    const mime=mimeCandidates.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
-    if(!window.MediaRecorder||!mime)throw new Error('Este navegador no ofrece un formato de grabación compatible.');
-    await audioContext.resume();audio.currentTime=0;
-    const stream=new MediaStream([...cameraStream.getVideoTracks(),...mixDestination.stream.getAudioTracks()]);
-    chunks=[];mediaRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000,audioBitsPerSecond:192000});
-    mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-    mediaRecorder.onstop=()=>finishRecording(mime);
-    mediaRecorder.start(1000);isRecording=true;
-    $('vs-rec').disabled=true;$('vs-stop').disabled=false;$('vs-rec-badge').hidden=false;$('vs-status').textContent='●  GRABANDO · AUDIO Y VÍDEO SINCRONIZADOS';
+    if(!audio.src){toast('Selecciona una pista de acompañamiento');return;}
+    if(!window.MediaRecorder)throw new Error('Este navegador no ofrece grabación multimedia.');
+    const videoMime=$('vs-format').value==='mp4'?['video/mp4;codecs=h264','video/mp4']: $('vs-format').value==='webm'?['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']:['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+    const audioMime=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
+    await audioContext.resume();
+    audio.currentTime=0;
+    recordingParts={};recorders={};
+    recordingStartedAt=performance.now();
+    recorders.video=createPartRecorder('video',new MediaStream(cameraStream.getVideoTracks()),videoMime,{videoBitsPerSecond:6000000});
+    recorders.instrument=createPartRecorder('instrument',inputDestination.stream,audioMime,{audioBitsPerSecond:192000});
+    recorders.backing=createPartRecorder('backing',trackDestination.stream,audioMime,{audioBitsPerSecond:192000});
+    if(!recorders.video)throw new Error('No se pudo iniciar la captura de vídeo.');
+    isRecording=true;
+    $('vs-rec').disabled=true;$('vs-stop').disabled=false;$('vs-rec-badge').hidden=false;
+    $('vs-status').textContent='●  GRABANDO · VÍDEO + INSTRUMENTO + BACKING EN ARCHIVOS SEPARADOS';
     await audio.play();
-  }catch(e){if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();isRecording=false;$('vs-rec').disabled=false;$('vs-stop').disabled=true;toast(e.message||'No se pudo iniciar la grabación');}
+  }catch(e){
+    Object.values(recorders).forEach(recorder=>{if(recorder&&recorder.state!=='inactive')recorder.stop();});
+    isRecording=false;$('vs-rec').disabled=false;$('vs-stop').disabled=true;$('vs-rec-badge').hidden=true;
+    toast(e.message||'No se pudo iniciar la grabación');
+  }
 }
-function stopVideoRecording(){if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();if($('vs-audio'))$('vs-audio').pause();isRecording=false;$('vs-rec').disabled=false;$('vs-stop').disabled=true;$('vs-rec-badge').hidden=true;$('vs-status').textContent='●  PROCESANDO VÍDEO…';}
-function finishRecording(mime){
-  const blob=new Blob(chunks,{type:mime});chunks=[];isRecording=false;
-  if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl=URL.createObjectURL(blob);
+function stopVideoRecording(){
+  Object.values(recorders).forEach(recorder=>{if(recorder&&recorder.state!=='inactive')recorder.stop();});
+  if($('vs-audio'))$('vs-audio').pause();
+  isRecording=false;$('vs-rec').disabled=false;$('vs-stop').disabled=true;$('vs-rec-badge').hidden=true;
+  $('vs-status').textContent='●  FINALIZANDO PISTAS…';
+}
+function finishRecording(){
   const result=$('vs-result');result.replaceChildren();
-  const title=make('strong','','VÍDEO LISTO · '+(blob.size/1024/1024).toFixed(1)+' MB');
-  const video=make('video','vs-result-video');video.src=recordingUrl;video.controls=true;video.playsInline=true;
-  const link=make('a','vs-download','↓ GUARDAR VÍDEO');link.href=recordingUrl;link.download='MUSICTOOL-Video-'+new Date().toISOString().replace(/[:.]/g,'-')+(mime.includes('mp4')?'.mp4':'.webm');
-  result.append(title,video,link);$('vs-status').textContent='●  GRABACIÓN COMPLETADA';$('vs-rec').disabled=false;$('vs-stop').disabled=true;toast('Vídeo musical preparado para guardar');
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+  const manifest={application:'MUSICTOOL',formatVersion:1,clock:'performance.now',recordingStartedAt,parts:{}};
+  const addPart=(key,label,extension)=>{
+    const part=recordingParts[key];if(!part?.blob?.size)return;
+    const url=URL.createObjectURL(part.blob);
+    manifest.parts[key]={file:'MUSICTOOL-'+key+'-'+stamp+'.'+extension,mime:part.mime,bytes:part.blob.size,offsetMs:0};
+    const link=make('a','vs-download','↓ GUARDAR '+label);
+    link.href=url;link.download=manifest.parts[key].file;result.append(link);
+    if(key==='video'){
+      if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl=url;
+      const preview=make('video','vs-result-video');preview.src=url;preview.controls=true;preview.playsInline=true;result.prepend(preview);
+    }
+  };
+  addPart('video','VÍDEO',recordingParts.video?.mime?.includes('mp4')?'mp4':'webm');
+  addPart('instrument','INSTRUMENTO',recordingParts.instrument?.mime?.includes('mp4')?'m4a':'webm');
+  addPart('backing','BACKING',recordingParts.backing?.mime?.includes('mp4')?'m4a':'webm');
+  const manifestBlob=new Blob([JSON.stringify(manifest,null,2)],{type:'application/json'});
+  const manifestUrl=URL.createObjectURL(manifestBlob);
+  const manifestLink=make('a','vs-download','↓ GUARDAR MAPA DE SINCRONÍA');
+  manifestLink.href=manifestUrl;manifestLink.download='MUSICTOOL-sync-'+stamp+'.json';result.append(manifestLink);
+  const title=make('strong','','TOMA MULTIPISTA · '+Object.keys(manifest.parts).length+' ARCHIVOS');
+  result.prepend(title);
+  $('vs-status').textContent='●  PISTAS SEPARADAS · DESCÁRGALAS JUNTO CON EL MAPA DE SINCRONÍA';
+  $('vs-rec').disabled=false;$('vs-stop').disabled=true;toast('Toma multipista preparada · archivos separados');
+  recorders={};recordingParts={};
 }
 export function mountVideoStudio(target){
   host=target||$('recording-studio-host');if(!host)return;
