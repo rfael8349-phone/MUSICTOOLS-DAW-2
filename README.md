@@ -70,6 +70,12 @@ Changes are committed to the feature branch. Runtime testing is still required o
 **Validation status:** source is on the V7.7 feature branch. Verify microphone permission and recording on iPhone Safari and Android Chrome, and audition every kit/groove on physical speakers/headphones before release.
 
 
+## V7.8.0 — historical Video Studio milestone
+
+- The original integrated Video Studio was introduced in this release.
+- Its implementation has since been extracted into the independent [MUSICtools Video application](https://github.com/rfael8349-phone/MUSICtools-Video).
+- This section is retained as release history; Video Studio is no longer part of the MUSICtools DAW product.
+
 ## V7.8.1 — stable workspace and independent sizing
 
 - Removes view-entry movement and press-scale animation to keep panels visually anchored.
