@@ -67,7 +67,9 @@ Changes are committed to the feature branch. Runtime testing is still required o
 
 **Drum sound provenance:** the kits are original combinations and level profiles using the existing CC0 Phazite acoustic one-shots. They are not exact copies of named bands' proprietary studio drum recordings or player-specific kits. A truly faithful artist kit would require properly licensed multitrack samples or a recording session.
 
-**Validation status:** sou
+**Validation status:** source is on the V7.7 feature branch. Verify microphone permission and recording on iPhone Safari and Android Chrome, and audition every kit/groove on physical speakers/headphones before release.
+
+
 ## V7.8.1 — stable workspace and independent sizing
 
 - Removes view-entry movement and press-scale animation to keep panels visually anchored.
