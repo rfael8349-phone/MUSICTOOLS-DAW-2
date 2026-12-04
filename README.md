@@ -1,4 +1,4 @@
-# MUSICTOOL DAW V5.3
+# MUSICtools DAW — Project overview
 
 Mobile-first web DAW. This branch repairs the original repository layout and adds durable audio-clip persistence.
 
@@ -27,7 +27,7 @@ Serve this folder over HTTPS (required for microphone access) or localhost. Open
 - Samples workspace imports supported audio files, previews them, and places them at the playhead on the selected audio track; sample blobs use the existing IndexedDB clip persistence.
 
 ## Current scope
-Playlist, transport, microphone recording, Mixer controls and sample import/preview/placement are implemented in this branch. MIDI piano roll, programmable drum machine, effects, video capture and export workflows remain subsequent development stages.
+MUSICtools DAW is the dedicated music-production application: playlist and transport, audio recording, Mixer, instrument workspaces, samples, MIDI/performance tools and hardware connectivity. Video capture, camera controls, audiovisual timelines and video export belong exclusively to the independent [MUSICtools Video application](https://github.com/rfael8349-phone/MUSICtools-Video) and are intentionally excluded from this DAW.
 
 ## Validation status
 Changes are committed to the feature branch. Runtime testing is still required on iOS Safari and Android Chrome, especially microphone permissions, monitoring/latency, multitrack synchronization, and IndexedDB restoration. Do not treat the project as device-tested until those checks have been completed.
@@ -67,20 +67,7 @@ Changes are committed to the feature branch. Runtime testing is still required o
 
 **Drum sound provenance:** the kits are original combinations and level profiles using the existing CC0 Phazite acoustic one-shots. They are not exact copies of named bands' proprietary studio drum recordings or player-specific kits. A truly faithful artist kit would require properly licensed multitrack samples or a recording session.
 
-**Validation status:** source is on the V7.7 feature branch. Verify microphone permission and recording on iPhone Safari and Android Chrome, and audition every kit/groove on physical speakers/headphones before release.
-
-
-## V7.8.0 — synchronized Video Studio (first implementation)
-
-- Adds a dedicated Video Studio inside the existing ESTUDIO workspace; the DAW navigation and audio recording desk remain in place.
-- Imports multiple local backing tracks (MP3/WAV/M4A and browser-supported audio formats), builds a selectable playlist and provides track-volume control.
-- Captures the front or rear camera and combines its video stream with a Web Audio mix of the backing track and a separately selectable audio input.
-- Allows selecting a browser-visible USB audio interface (including the MOOER if iOS exposes it as an audio input), adjusting backing/input levels, recording, previewing and saving the resulting video.
-- Uses the recording formats supported by the browser. MP4 is selected when supported; otherwise WebM may be used.
-
-**Important compatibility note:** this is a web/PWA implementation. iOS Safari may not expose every USB audio interface as a selectable input, and MediaRecorder/container support varies by iOS version. A native iOS wrapper using AVFoundation/Core Audio may be required for guaranteed MOOER USB routing and MP4 export. Test camera permission, selected USB input, track playback in the recorded mix, and long-take stability on the actual iPhone before relying on it for performances.
-
-
+**Validation status:** sou
 ## V7.8.1 — stable workspace and independent sizing
 
 - Removes view-entry movement and press-scale animation to keep panels visually anchored.
